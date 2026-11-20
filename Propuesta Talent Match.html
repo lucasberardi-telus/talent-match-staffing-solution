@@ -1,0 +1,314 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Propuesta Talent Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: una columna de lectura, con bloques de flujo y tablas de preguntas; pensado para leerse en una reunión o reenviarse. */
+:root {
+  --bg: #f6f8f9;
+  --surface: #ffffff;
+  --fg: #17232b;
+  --muted: #56656f;
+  --line: #d9e1e5;
+  --accent: #0f7a73;
+  --accent-soft: #e2f2f0;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c; --surface: #16222a; --fg: #e3eaee; --muted: #9aabb5; --line: #29373f;
+    --accent: #4fc4b9; --accent-soft: #15302f; --warn: #e8b260; --warn-soft: #33281a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c; --surface: #16222a; --fg: #e3eaee; --muted: #9aabb5; --line: #29373f;
+  --accent: #4fc4b9; --accent-soft: #15302f; --warn: #e8b260; --warn-soft: #33281a;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--font-body); }
+.wrap {
+  max-width: 760px; margin: 0 auto;
+  padding-block: 48px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 44px;
+}
+header { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font: 500 12px/1 var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 600 clamp(32px, 6vw, 44px)/1.1 var(--font-display); margin: 0; text-wrap: balance; }
+h2 { font: 600 24px/1.25 var(--font-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 16px/1.3 var(--font-body); margin: 0; }
+p { margin: 0; max-width: 65ch; }
+.lede { font-size: 18px; color: var(--muted); }
+.meta { font: 13px/1.5 var(--font-mono); color: var(--muted); }
+section { display: flex; flex-direction: column; gap: 16px; }
+ul, ol { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; max-width: 65ch; }
+.callout { background: var(--accent-soft); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+.callout.warn { background: var(--warn-soft); }
+.callout.warn .eyebrow { color: var(--warn); }
+.cases { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+.case { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.case p { color: var(--muted); font-size: 15px; }
+.flow { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; overflow-x: auto; }
+.flow pre { margin: 0; font: 13px/1.6 var(--font-mono); color: var(--fg); }
+.prio { display: flex; flex-direction: column; gap: 8px; }
+.prio div { display: grid; grid-template-columns: 28px 1fr; gap: 10px; align-items: baseline; }
+.prio b { font: 500 13px var(--font-mono); color: var(--accent); }
+.qgroup { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--line); padding-top: 14px; }
+.qgroup h3 span { font: 400 13px var(--font-mono); color: var(--muted); margin-left: 6px; }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 15px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px var(--font-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+.pill { display: inline-block; font: 500 12px var(--font-mono); padding: 2px 8px; border-radius: 99px; white-space: nowrap; }
+.pill.g { background: var(--accent-soft); color: var(--accent); }
+.pill.y { background: var(--warn-soft); color: var(--warn); }
+.pill.r { background: var(--line); color: var(--muted); }
+.ask { border: 2px solid var(--accent); border-radius: 12px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; background: var(--surface); }
+footer { font-size: 14px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+
+<header>
+  <span class="eyebrow">Propuesta interna · Recruiting y Staffing</span>
+  <h1>Talent Match: conectar personas y proyectos antes de que se abra la vacante</h1>
+  <p class="lede">Una herramienta donde la persona que entra en bench ve sus posibilidades, el recruiter ve cómo encaja cada candidato con cada requerimiento, y cada rol con una allocation por terminar ya tiene una lista de reemplazos posibles.</p>
+  <p class="meta">Propone y lidera: Lucas Cirillo Berardi · Estado: idea a validar con recruiting</p>
+</header>
+
+<section>
+  <h2>El problema que creemos que existe</h2>
+  <p>Hoy la información para staffear está repartida entre Salesforce y un PPT con skills, descripción y experiencia de cada persona. Cruzarla a mano lleva tiempo, y es fácil que se pase por alto a alguien que encaja.</p>
+  <ul>
+    <li>Cuando se abre una vacante, encontrar candidatos depende de la memoria del recruiter y de búsquedas manuales.</li>
+    <li>Personas en bench que encajan en un proyecto pueden quedar sin ofrecer durante días.</li>
+    <li>Cuando alguien se va de un proyecto, la búsqueda del reemplazo arranca de cero.</li>
+    <li>La persona en bench se entera tarde y no tiene forma de postularse ni de contar experiencia que no está en su perfil.</li>
+  </ul>
+  <div class="callout warn">
+    <span class="eyebrow">Hipótesis, no certeza</span>
+    <p>Esto todavía no está validado. El primer paso de la propuesta es confirmar con recruiting si es un dolor real y si es el más urgente. Si aparece otro problema más importante, la propuesta se ajusta a eso.</p>
+  </div>
+</section>
+
+<section>
+  <h2>La propuesta</h2>
+  <p>Unificar los datos de Salesforce y del PPT en un perfil por persona, compararlo con los requisitos de cada proyecto y calcular un porcentaje de match que explique por qué alguien encaja o qué le falta.</p>
+  <div class="cases">
+    <div class="case"><h3>Vista de la persona en bench</h3><p>Al entrar en bench, ve los requerimientos abiertos donde encaja, con su porcentaje, qué cumple y qué le falta. Puede marcar interés y presentarse.</p></div>
+    <div class="case"><h3>Vista de recruiting</h3><p>Por cada requerimiento, un ranking de candidatos con bench primero y el detalle de cómo encaja cada uno.</p></div>
+    <div class="case"><h3>Reemplazos anticipados</h3><p>Cuando la allocation de un rol está por terminar, ya hay una lista de posibles reemplazos por si la persona deja el proyecto.</p></div>
+  </div>
+  <div class="flow"><pre>Salesforce (asignaciones, bench, skills) ─┐
+PPT (descripción, experiencia) ───────────┼─► Perfil unificado ─► Matching ─► % + motivo ─► Avisos
+Requisitos del proyecto ──────────────────┘</pre></div>
+</section>
+
+<section>
+  <h2>Bench primero y aviso a las dos partes</h2>
+  <div class="prio">
+    <div><b>1</b><span>Personas en bench con match por encima del umbral.</span></div>
+    <div><b>2</b><span>Personas asignadas que marcaron que están abiertas a moverse.</span></div>
+    <div><b>3</b><span>Resto de asignados con match alto, solo como plan de reemplazo.</span></div>
+  </div>
+  <p>Recruiter y persona ven la misma información: el porcentaje de match y el detalle de qué requisitos cumple y cuáles no. Cuando alguien en bench supera el umbral, el sistema avisa a los dos. La persona puede responder si le interesa, sumar una nota para presentarse (experiencia relevante, disponibilidad) o decir que no y por qué.</p>
+  <div class="flow"><pre>Vacante abierta
+  └─► Persona en bench con match ≥ umbral
+        ├─► Aviso al recruiter: "Juana encaja 82% con Proyecto Y"
+        └─► Aviso a la persona: "Hay una oportunidad que podría interesarte"
+              ├─► Me interesa + nota para presentarse
+              ├─► No me interesa + motivo
+              └─► Sin respuesta en N días → recordatorio</pre></div>
+  <p>Cada respuesta mejora el sistema: los "sí" y "no" ajustan el matching, y las notas completan skills que faltaban en el perfil.</p>
+</section>
+
+<section>
+  <h2>Reemplazos para allocations que terminan</h2>
+  <p>La fecha de fin de cada allocation ya está en Salesforce. El sistema la usa como disparador: cuando a un rol le quedan pocas semanas, arma una lista de posibles reemplazos con el mismo criterio de match.</p>
+  <div class="flow"><pre>Allocation termina en ≤ N semanas
+  ├─► Lista de reemplazos para ese rol (bench primero)
+  │     └─► Si la persona deja el proyecto, la vacante arranca con candidatos
+  └─► La persona que termina ve sus próximas posibilidades
+        └─► Si no renueva, entra en bench con opciones ya identificadas</pre></div>
+  <p>Así, quien está por terminar una allocation pasa a ser "pre-bench": ve sus opciones antes de quedar sin proyecto, y recruiting tiene cubiertos los dos lados del movimiento.</p>
+</section>
+
+<section>
+  <h2>¿Esto ya existe?</h2>
+  <p>En parte, probablemente sí. Antes de construir hay que saber qué se usa hoy y por qué no alcanza.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Herramienta</th><th>Qué cubre</th><th>Qué suele faltar</th></tr></thead>
+    <tbody>
+      <tr><td>Salesforce PSA</td><td>Búsqueda de recursos por skill, rating y disponibilidad a partir de un pedido de recursos.</td><td>Responde cuando alguien busca. No avisa, no usa el PPT y la persona no ve los requerimientos.</td></tr>
+      <tr><td>Marketplaces internos de talento (Workday, Gloat, Eightfold)</td><td>El empleado ve oportunidades internas que encajan con su perfil.</td><td>Apuntan a movilidad de carrera más que a staffing de proyectos. Hay que confirmar si la empresa usa alguno.</td></tr>
+    </tbody>
+  </table></div>
+  <h3>El diferencial de esta propuesta</h3>
+  <ul>
+    <li>Une Salesforce con el PPT. Que exista el PPT indica que el perfil en Salesforce no alcanza.</li>
+    <li>La persona en bench participa: ve sus opciones, se presenta y responde.</li>
+    <li>Arma la lista de reemplazos antes de que exista la vacante, usando la fecha de fin de la allocation.</li>
+    <li>Avisa sin que nadie tenga que buscar.</li>
+    <li>Explica cada match en lenguaje claro: qué cumple y qué falta.</li>
+  </ul>
+  <div class="callout">
+    <span class="eyebrow">Cómo leerlo</span>
+    <p>Si recruiting no usa el matching de Salesforce, hay que entender por qué (datos desactualizados, herramienta incómoda, costumbre) antes de construir algo nuevo. Si lo usan y les alcanza, la propuesta se enfoca en los diferenciales y complementa en lugar de reemplazar.</p>
+  </div>
+</section>
+
+<section>
+  <h2>¿Cuándo se justifica?</h2>
+  <p>El costo no está en revisar 10 perfiles una vez, sino en las combinaciones entre personas y requerimientos, en mantenerlas al día y en los matches que nadie ve.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Escenario</th><th>Comparaciones</th><th>Tiempo a mano</th><th>Lectura</th></tr></thead>
+    <tbody>
+      <tr><td>10 personas × 3 requerimientos, ocasional</td><td>30</td><td>Medio día</td><td><span class="pill r">A mano alcanza</span></td></tr>
+      <tr><td>10 personas × 15 requerimientos</td><td>150</td><td>2 a 3 días</td><td><span class="pill y">Se vuelve pesado</span></td></tr>
+      <tr><td>10 personas × 15 requerimientos, todos los meses</td><td>150 por mes</td><td>Trabajo constante</td><td><span class="pill g">Se justifica</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="meta">Tiempos estimados con supuestos (unos 10 a 15 minutos por perfil y 5 por comparación), sin contar la espera para confirmar interés. Se reemplazan con los números reales de las entrevistas.</p>
+  <p>Si el volumen es bajo y ocasional, la herramienta no se justifica, y es mejor saberlo antes de construirla.</p>
+</section>
+
+<section>
+  <h2>Plan: primero validar, después construir</h2>
+  <div class="tbl"><table>
+    <thead><tr><th>Etapa</th><th>Qué se hace</th><th>Resultado</th></tr></thead>
+    <tbody>
+      <tr><td>1. Descubrimiento</td><td>Entrevistas de 30 minutos con 3 a 5 personas de recruiting, staffing y PMs. Sin presentar la idea al principio.</td><td>Lista priorizada de dolores reales. Decisión de seguir, ajustar o descartar.</td></tr>
+      <tr><td>2. Revisión de datos</td><td>Ver qué hay en Salesforce (skills con nivel, bench, pedidos de recursos) y qué aporta el PPT.</td><td>Mapa de datos disponibles y de su calidad.</td></tr>
+      <tr><td>3. Prueba manual</td><td>Armar el ranking para 2 o 3 vacantes reales y compararlo con lo que eligió recruiting.</td><td>Evidencia de si el match tiene sentido.</td></tr>
+      <tr><td>4. MVP</td><td>Ranking automático con explicación y aviso a recruiter y persona en bench.</td><td>Primera versión usable.</td></tr>
+      <tr><td>5. Siguientes pasos</td><td>Vista de la persona en bench y reemplazos para allocations que terminan.</td><td>Según lo que pidan los usuarios.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Guía para las entrevistas</h2>
+  <p>Regla principal: preguntar por hechos pasados, no por opiniones sobre el futuro. "¿Cuándo fue la última vez que…?" dice más que "¿te serviría…?".</p>
+
+  <div class="qgroup">
+    <h3>Panorama general <span>sin mencionar la idea</span></h3>
+    <ul>
+      <li>¿Qué parte de tu trabajo te consume más tiempo?</li>
+      <li>Si pudieras sacarte una tarea de encima mañana, ¿cuál sería?</li>
+      <li>¿Qué te reclaman más seguido los PMs o tu jefe?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Profundizar <span>por cada dolor que aparezca</span></h3>
+    <ul>
+      <li>Contame la última vez que te pasó. ¿Qué hiciste?</li>
+      <li>¿Cuánto tiempo te llevó y qué impacto tuvo?</li>
+      <li>¿Cada cuánto pasa? ¿Intentaron resolverlo?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Staffing y bench <span>solo si no salió solo</span></h3>
+    <ul>
+      <li>La última vez que se abrió una vacante, ¿cómo encontraste candidatos y cuánto tardaste?</li>
+      <li>¿Te pasó enterarte tarde de que alguien en bench encajaba en un proyecto?</li>
+      <li>Cuando alguien renuncia, ¿cómo arranca la búsqueda del reemplazo?</li>
+      <li>¿Cómo se entera hoy la persona en bench de que hay un proyecto para ella?</li>
+      <li>Cuando se acerca el fin de una allocation, ¿qué hacen? ¿Con cuánta anticipación lo miran?</li>
+      <li>¿Les pasó que alguien no renovó y no tenían a quién poner?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Datos</h3>
+    <ul>
+      <li>¿Qué hay cargado en Salesforce de cada persona y qué tan actualizado está?</li>
+      <li>¿Qué aporta el PPT que no esté en Salesforce? ¿Quién lo mantiene?</li>
+      <li>¿Los proyectos tienen definidos los skills requeridos?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Herramientas actuales</h3>
+    <ul>
+      <li>¿Usan la búsqueda de recursos de Salesforce cuando se abre una vacante? ¿Por qué sí o por qué no?</li>
+      <li>¿Hay alguna herramienta interna donde los empleados vean oportunidades?</li>
+      <li>¿Por qué existe el PPT si los datos están en Salesforce?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Volumen <span>para saber si se justifica</span></h3>
+    <ul>
+      <li>¿Cuántas personas pasan por bench en un mes típico?</li>
+      <li>¿Cuántos requerimientos abiertos hay al mismo tiempo, en promedio?</li>
+      <li>¿Cuántas allocations terminan por mes?</li>
+      <li>¿Cuántos recruiters trabajan sobre el mismo grupo de personas?</li>
+      <li>¿Cuánto tardan hoy en cubrir una vacante?</li>
+    </ul>
+  </div>
+  <div class="qgroup">
+    <h3>Priorizar y cerrar</h3>
+    <ul>
+      <li>De todo lo que hablamos, ¿qué es lo más urgente?</li>
+      <li>¿Cómo se mide tu trabajo? ¿Tiempo para cubrir una vacante, porcentaje de bench, rotación?</li>
+      <li>¿Me mostrarías cómo lo hacés hoy? ¿Con quién más debería hablar?</li>
+    </ul>
+  </div>
+
+  <h3>Cómo leer las respuestas</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Señal</th><th>Lectura</th></tr></thead>
+    <tbody>
+      <tr><td>Lo mencionan solos, en las primeras preguntas</td><td><span class="pill g">Dolor real</span></td></tr>
+      <tr><td>Tienen una planilla propia o alguien que "se sabe todo"</td><td><span class="pill g">Ya invierten esfuerzo</span></td></tr>
+      <tr><td>Dan números concretos de tiempo o de bench</td><td><span class="pill g">Medible</span></td></tr>
+      <tr><td>Solo lo reconocen cuando se pregunta directo</td><td><span class="pill y">Existe, no urgente</span></td></tr>
+      <tr><td>"Estaría bueno" sin ejemplos</td><td><span class="pill r">Cortesía</span></td></tr>
+      <tr><td>Hablan con más energía de otro problema</td><td><span class="pill y">Hay algo más urgente</span></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>Decisiones a tomar con recruiting</h2>
+  <ul>
+    <li>¿La prioridad de bench es absoluta, o cuánta diferencia de match justifica preferir a alguien asignado?</li>
+    <li>¿Se avisa a la persona en bench antes o después de que el recruiter filtre?</li>
+    <li>¿Qué información del proyecto se puede mostrar a la persona (cliente, stack, duración)?</li>
+    <li>¿Se avisa a todos los que superan el umbral o solo a los primeros N?</li>
+    <li>¿Por qué canal se avisa (Slack, mail, Salesforce) y dónde queda registrada la respuesta?</li>
+    <li>¿A partir de qué porcentaje vale la pena avisar?</li>
+    <li>¿Con cuántas semanas de anticipación al fin de una allocation conviene armar la lista de reemplazos?</li>
+    <li>¿La persona en bench ve todos los requerimientos abiertos o solo los que superan el umbral? ¿Qué detalle del cliente se puede mostrar?</li>
+  </ul>
+  <div class="callout warn">
+    <span class="eyebrow">Cuidados</span>
+    <ul>
+      <li>Saber si alguien está abierto a moverse tiene que salir de una señal explícita (la persona o su people lead), no de inferirlo sin que lo sepa.</li>
+      <li>El aviso a la persona se presenta como oportunidad, no como oferta, y siempre se cierra el ciclo aunque no la elijan.</li>
+      <li>Si los skills cargados no están actualizados, el porcentaje no sirve. Por eso cada match muestra su motivo.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="ask">
+  <span class="eyebrow">Lo que pido</span>
+  <h2>Liderar la validación y, si se confirma el dolor, el MVP</h2>
+  <ol>
+    <li>Aval para hacer entrevistas de 30 minutos con 3 a 5 personas de recruiting y staffing.</li>
+    <li>Acceso de lectura a los datos de skills, bench y proyectos en Salesforce, y al PPT de perfiles.</li>
+    <li>Una persona de recruiting como referente para validar el ranking con vacantes reales.</li>
+    <li>Revisar juntos los resultados del descubrimiento y decidir si se sigue.</li>
+  </ol>
+</section>
+
+<footer>Documento de trabajo. Se actualiza con lo que surja de las entrevistas.</footer>
+
+</div>
+
+</body></html>

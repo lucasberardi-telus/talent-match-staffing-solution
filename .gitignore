@@ -1,0 +1,18 @@
+# Local secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local staffing data; use synthetic fixtures outside these directories
+/data/
+/exports/
+/imports/
+
+# Local tooling and operating system files
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+node_modules/

@@ -1,0 +1,936 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Spike Bench Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+/* Layout: sticky left TOC (>=1000px) + single ~68ch reading column; TOC collapses to a compact list on top for narrow screens. */
+:root {
+  --bg: #f6f8f9;
+  --surface: #ffffff;
+  --fg: #17232b;
+  --muted: #56656f;
+  --line: #d9e1e5;
+  --accent: #0f7a73;
+  --accent-soft: #e2f2f0;
+  --warn: #9a5b00;
+  --warn-soft: #fbf0dc;
+  --code-bg: #eef2f4;
+  --focus: #0f7a73;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f171c;
+    --surface: #16222a;
+    --fg: #e3eaee;
+    --muted: #9aabb5;
+    --line: #29373f;
+    --accent: #4fc4b9;
+    --accent-soft: #15302f;
+    --warn: #e8b260;
+    --warn-soft: #33281a;
+    --code-bg: #111c22;
+    --focus: #4fc4b9;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f171c;
+  --surface: #16222a;
+  --fg: #e3eaee;
+  --muted: #9aabb5;
+  --line: #29373f;
+  --accent: #4fc4b9;
+  --accent-soft: #15302f;
+  --warn: #e8b260;
+  --warn-soft: #33281a;
+  --code-bg: #111c22;
+  --focus: #4fc4b9;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "IBM Plex Sans", system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+.page {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 40px 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.page > * { min-width: 0; }
+h1, h2, h3 { text-wrap: balance; line-height: 1.2; }
+h1, h2 { font-family: "Fraunces", Georgia, serif; font-weight: 600; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.2rem); margin: 6px 0 10px; letter-spacing: -0.01em; }
+h2 {
+  font-size: 1.55rem;
+  margin: 56px 0 14px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  scroll-margin-top: calc(env(safe-area-inset-top, 0px) + 16px);
+}
+h2 .num { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--accent); font-weight: 500; margin-right: 10px; vertical-align: 0.2em; }
+h3 { font-size: 1.05rem; font-weight: 600; margin: 30px 0 8px; scroll-margin-top: 16px; }
+h4 { font-size: 0.8rem; font-family: "IBM Plex Mono", monospace; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; margin: 22px 0 6px; }
+p, ul, ol { margin: 0 0 12px; }
+ul, ol { padding-left: 22px; }
+li { margin-bottom: 5px; }
+li > ul { margin-top: 5px; }
+a { color: var(--accent); text-underline-offset: 2px; }
+strong { font-weight: 600; }
+code {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.86em;
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0 4px;
+  overflow-wrap: anywhere;
+}
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 3px; }
+
+/* Header */
+.doc-header { max-width: 68ch; }
+.eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0; }
+.lede { font-size: 1.15rem; color: var(--muted); margin: 0 0 14px; }
+.meta { font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; color: var(--muted); margin: 0 0 4px; overflow-wrap: anywhere; }
+
+/* TOC */
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px 16px;
+  font-size: 0.9rem;
+}
+.toc-title { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.toc ol { list-style: none; padding: 0; margin: 0; columns: 2 150px; column-gap: 18px; }
+.toc li { margin: 0 0 2px; break-inside: avoid; }
+.toc a { display: flex; gap: 8px; color: var(--fg); text-decoration: none; padding: 3px 6px; border-radius: 5px; border-left: 2px solid transparent; }
+.toc a span:first-child { font-family: "IBM Plex Mono", monospace; color: var(--muted); font-size: 0.8rem; min-width: 1.6em; padding-top: 1px; }
+.toc a span:last-child { min-width: 0; }
+.toc a:hover { background: var(--accent-soft); }
+.toc a.active { border-left-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+.content { max-width: 68ch; min-width: 0; }
+
+@media (min-width: 1000px) {
+  .page { grid-template-columns: 230px minmax(0, 1fr); column-gap: 56px; }
+  .doc-header { grid-column: 2; }
+  .toc {
+    grid-column: 1; grid-row: 1 / span 2;
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 24px);
+    align-self: start;
+    max-height: calc(100vh - 48px);
+    overflow-y: auto;
+    background: transparent;
+    border: 0;
+    padding: 0;
+  }
+  .toc ol { columns: auto; }
+  .content { grid-column: 2; }
+}
+
+/* Callouts and cards */
+.callout {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 12px 16px;
+  margin: 16px 0;
+}
+.callout p:last-child, .callout ul:last-child { margin-bottom: 0; }
+.callout.warn { border-left-color: var(--warn); background: var(--warn-soft); }
+.callout-label { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); margin: 0 0 4px; font-weight: 500; }
+.callout.warn .callout-label { color: var(--warn); }
+.quote-notice { font-size: 1.05rem; font-weight: 500; }
+
+.glossary { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 18px; margin: 0 0 12px; }
+.glossary dt { font-weight: 600; margin-top: 8px; }
+.glossary dd { margin: 0; color: var(--muted); }
+@media (min-width: 640px) {
+  .glossary { grid-template-columns: 11rem minmax(0, 1fr); }
+  .glossary dt { margin-top: 0; }
+  .glossary dt, .glossary dd { padding: 5px 0; border-bottom: 1px solid var(--line); }
+}
+details.gloss { margin: 18px 0 0; }
+details.gloss summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+details.gloss[open] summary { margin-bottom: 8px; }
+
+/* Tables */
+.table-wrap { overflow-x: auto; margin: 14px 0 18px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.88rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); font-weight: 500; background: var(--code-bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.id { font-family: "IBM Plex Mono", monospace; white-space: nowrap; font-size: 0.82rem; }
+.num-col { font-variant-numeric: tabular-nums; white-space: nowrap; }
+table.wide { min-width: 760px; }
+table.mid { min-width: 560px; }
+
+/* Code / ASCII */
+.code-wrap { overflow-x: auto; margin: 12px 0 16px; border: 1px solid var(--line); border-radius: 8px; background: var(--code-bg); }
+pre { margin: 0; padding: 14px 16px; font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 0.8rem; line-height: 1.45; white-space: pre; width: max-content; min-width: 100%; }
+pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+.wireframe { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 14px; margin: 14px 0; }
+.wireframe .code-wrap { margin: 0 0 8px; }
+.wireframe p { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.code-caption { font-size: 0.85rem; color: var(--muted); margin: -8px 0 14px; }
+
+/* Pills */
+.pill {
+  display: inline-block;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1.3;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  white-space: nowrap;
+  vertical-align: 0.1em;
+  color: var(--muted);
+  background: var(--surface);
+}
+.pill.p1 { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.pill.p2 { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.pill.f2 { background: var(--code-bg); color: var(--fg); }
+.pill.later { border-style: dashed; }
+.pill.pend, .pill.unv { background: var(--warn-soft); border-color: var(--warn); color: var(--warn); }
+
+.scope-list { list-style: none; padding: 0; }
+.scope-list li { padding: 6px 0; border-bottom: 1px dashed var(--line); }
+.scope-list li:last-child { border-bottom: 0; }
+.steps li::marker { font-family: "IBM Plex Mono", monospace; color: var(--accent); }
+.flow { font-family: "IBM Plex Mono", monospace; font-size: 0.84rem; }
+.footnote { color: var(--muted); font-size: 0.85rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+
+<div class="page">
+
+<header class="doc-header">
+  <p class="eyebrow">Spike · Staffing Digital Agency</p>
+  <h1>Bench Match</h1>
+  <p class="lede">Una herramienta interna que reemplaza la planilla de bench y usa un LLM para calcular el match entre personas y pedidos de rol.</p>
+  <p class="meta">Responsable: Lucas Cirillo Berardi · Estado: aprobado, por arrancar · Piloto: Argentina</p>
+  <p class="meta">Fecha: 2026-11-05 · v5: aprobación y equipo</p>
+  <p class="meta">Clientes: Tomás, Chango y Nahuel · También: Recruiting, admin de Salesforce, Seguridad</p>
+</header>
+
+<nav class="toc" aria-label="Contenido">
+  <p class="toc-title">Contenido</p>
+  <ol>
+    <li><a href="#s1"><span>01</span><span>Resumen</span></a></li>
+    <li><a href="#s1-1"><span>1.1</span><span>Equipo y clientes</span></a></li>
+    <li><a href="#s2"><span>02</span><span>Lo que aprendimos con staffing</span></a></li>
+    <li><a href="#s3"><span>03</span><span>Objetivo y time-box</span></a></li>
+    <li><a href="#s4"><span>04</span><span>Datos de Salesforce</span></a></li>
+    <li><a href="#s5"><span>05</span><span>Conexión y permisos</span></a></li>
+    <li><a href="#s6"><span>06</span><span>Vista de bench</span></a></li>
+    <li><a href="#s7"><span>07</span><span>Matching con LLM</span></a></li>
+    <li><a href="#s8"><span>08</span><span>El bench como base de datos</span></a></li>
+    <li><a href="#s9"><span>09</span><span>Reservas (holds)</span></a></li>
+    <li><a href="#s10"><span>10</span><span>Notificaciones sin ruido</span></a></li>
+    <li><a href="#s11"><span>11</span><span>Casos de uso</span></a></li>
+    <li><a href="#s12"><span>12</span><span>Qué ve el empleado</span></a></li>
+    <li><a href="#s13"><span>13</span><span>Arquitectura</span></a></li>
+    <li><a href="#s14"><span>14</span><span>Alcance del MVP</span></a></li>
+    <li><a href="#s15"><span>15</span><span>Términos a definir</span></a></li>
+    <li><a href="#s16"><span>16</span><span>Preguntas abiertas</span></a></li>
+    <li><a href="#s17"><span>17</span><span>Riesgos</span></a></li>
+    <li><a href="#s18"><span>18</span><span>Próximos pasos</span></a></li>
+  </ol>
+</nav>
+
+<main class="content">
+
+<div class="callout warn" role="note">
+  <p class="callout-label">Sin verificar en el org</p>
+  <p>Toda consulta al org de Salesforce falló con <code>invalid_app_access: user is not admin approved to access this app</code>. Los objetos y campos salen de la documentación del conector PSA (Certinia) y de lo que mostró staffing: son hipótesis hasta que un admin apruebe el acceso.</p>
+</div>
+
+<details class="gloss">
+  <summary>Glosario mínimo</summary>
+  <dl class="glossary">
+    <dt>PSA / Certinia</dt><dd>Módulo de Salesforce para recursos y proyectos. Campos con prefijo <code>pse__</code>.</dd>
+    <dt>RR (Resource Request)</dt><dd>Pedido de una persona para un rol en un proyecto.</dd>
+    <dt>Assignment</dt><dd>Asignación de una persona a un proyecto, con fecha de fin y % de dedicación.</dd>
+    <dt>Oportunidad</dt><dd>Venta en curso, con probabilidad por etapa: 25 / 50 / 75 / 90% (90% = solo falta la firma).</dd>
+    <dt>Resource Planner</dt><dd>Pantalla de Salesforce con la disponibilidad real.</dd>
+    <dt>Match Resources</dt><dd>Función nativa del RR que sugiere personas.</dd>
+    <dt>Connected App</dt><dd>Registro que autoriza a una app externa a leer Salesforce por API. Lo aprueba un admin.</dd>
+    <dt>SOQL</dt><dd>El SQL de Salesforce.</dd>
+    <dt>LLM</dt><dd>Modelo de lenguaje (acá, Claude).</dd>
+    <dt>Espejo (mirror)</dt><dd>Copia local de Salesforce que solo escribe la sync.</dd>
+    <dt>Proyecto placeholder</dt><dd>"Proyecto" de PSA que en realidad es una reserva: la gente asignada espera un proyecto real de cierto tipo.</dd>
+    <dt>Hold (reserva)</dt><dd>Registro en la app que explica por qué alguien está en un placeholder: tipo, motivo, owner y vencimiento.</dd>
+    <dt>Owner</dt><dd>El recruiter responsable de una persona, un RR o una reserva.</dd>
+    <dt>Digest</dt><dd>Resumen diario que agrupa avisos no urgentes.</dd>
+  </dl>
+</details>
+
+<!-- 1 -->
+<h2 id="s1"><span class="num">01</span>Resumen</h2>
+<ul>
+  <li><strong>Qué es:</strong> una herramienta web interna que reemplaza la planilla de bench. Muestra quién está disponible y calcula un % de match entre personas y RRs abiertos.</li>
+  <li><span class="pill p1">MVP P1</span> <strong>Bench más lindo y visible:</strong> vista agrupada por urgencia, editable con historial, alimentada por Salesforce y con reservas visibles (<a href="#s6">sección 6</a>).</li>
+  <li><span class="pill p2">MVP P2</span> <strong>Matching con LLM:</strong> Claude produce el % con veredicto por requisito y evidencia; un validador en código lo recalcula y rechaza lo que no cierra (<a href="#s7">sección 7</a>). Mejora el "Match Resources" nativo, que ordena por disponibilidad y no por rol.</li>
+  <li><strong>Datos:</strong> Recruiting edita el bench en la app; personas, skills, asignaciones, RRs y oportunidades son un espejo de solo lectura de Salesforce. Las reservas en placeholders, hoy invisibles, se muestran como "disponible con reserva".</li>
+  <li><strong>Notificaciones sin ruido:</strong> solo cambios materiales, al owner, agrupados y con tope diario (<a href="#s10">sección 10</a>).</li>
+  <li><span class="pill f2">Fase 2</span> <strong>Empleados:</strong> ven todos los roles pedidos, generalizados: nunca proyecto, cliente, personas ni nombres. Sus únicos canales sobre un rol son su manager directo o recruiting (<a href="#s12">sección 12</a>).</li>
+  <li><strong>Piloto:</strong> Argentina; después Brasil, US y el resto.</li>
+  <li><strong>Estado:</strong> aprobado por Chango y Nahuel; clientes Tomás, Chango y Nahuel; falta crear el proyecto y sumar un designer.</li>
+</ul>
+<div class="callout warn">
+  <p class="callout-label">Bloqueantes</p>
+  <ol>
+    <li>La Connected App no está aprobada; sin eso no hay datos.</li>
+    <li>La aprobación de Seguridad del proveedor LLM y del envío de datos personales: prerrequisito de la prioridad 2.</li>
+  </ol>
+</div>
+
+<h3 id="s1-1">1.1 Equipo y clientes</h3>
+<ul>
+  <li><strong>Owner y desarrollo:</strong> Lucas Cirillo Berardi.</li>
+  <li><strong>Diseño:</strong> designer en búsqueda.</li>
+  <li><strong>Clientes:</strong> Tomás (staffing de Digital Agency), Chango y Nahuel.</li>
+  <li><strong>Qué hacen los clientes:</strong> priorizan, validan entregables (wireframe, política de avisos, definiciones), participan del discovery quincenal y aceptan cada fase.</li>
+</ul>
+
+<!-- 2 -->
+<h2 id="s2"><span class="num">02</span>Lo que aprendimos con staffing</h2>
+<p>Reunión con Tomás, que lleva el staffing de todo Digital Agency.</p>
+
+<h4>Escala</h4>
+<p>~700–750 personas (según cómo se cuenten contractors y otros), ~120 proyectos activos, más soporte a otras líneas de negocio. Roles: developers, testers, diseñadores y strategy/digital marketing (equipo aparte, con lead propio).</p>
+
+<h4>Proceso actual</h4>
+<p class="flow">ver pedidos en Salesforce → priorizar → revisar el RR → detectar perfiles → analizarlos con Claude → validar con managers → los managers proponen → priorizar → conversaciones en paralelo</p>
+<p>El análisis con Claude usa datos de Salesforce. Vicky, del equipo, tiene un Artifact de Claude que recibe un RR y muestra tarjetas de candidatos rankeadas. Las conversaciones en paralelo incluyen, por ejemplo, una extensión que no está en Salesforce.</p>
+<div class="callout">
+  <p class="callout-label">Lo más lento</p>
+  <p>Comparar perfiles y sostener las conversaciones en paralelo. Tomás estima un ahorro de <strong>~15–20% de su tiempo</strong>.</p>
+</div>
+
+<h4>Fuentes de hoy</h4>
+<p>Tomás las descarga y se las da a Claude:</p>
+<ul>
+  <li>Reportes de Salesforce: Digital Agency, uno más viejo de TDS y uno de asignaciones de diseño y digital marketing.</li>
+  <li>Resource Planner, filtrado por delivery leads y Digital Agency.</li>
+  <li>La página del RR.</li>
+  <li>La planilla de bench: disponible total/parcial, disponible desde, días en bench, rol, hold y fecha del hold.</li>
+</ul>
+
+<h4>Qué confirma y qué corrige</h4>
+<ul>
+  <li><strong>Match Resources existe, pero es vago:</strong> ordena por disponibilidad, no por rol ni stack. Si se pide backend .NET, sugiere Java.</li>
+  <li><strong>Los requisitos viven en texto:</strong> se usan Notes (lo más usado, se ve en la vista previa) y Role Description. Los registros hijos de skills casi no se usan porque limitan demasiado.</li>
+  <li><strong>Datos incompletos:</strong> faltan skills (y la IA depende de ellas), los briefs de venta quedan con los vendedores, las extensiones no se cargan y "días en bench" se cuenta mal con asignación parcial (44 días al 50%).</li>
+  <li><strong>Antes de proponer a alguien</strong> se revisa qué quiere hacer ("mi próximo desafío me gustaría que sea AI").</li>
+  <li><strong>Plan de reemplazo:</strong> el plan A/B/C se desactualiza porque la gente se mueve; recomendaciones precalculadas para quien sale de un proyecto ahorran tiempo.</li>
+</ul>
+<p><strong>Cómo cambia el spike:</strong> requisitos desde Notes + Role Description (<a href="#s7-1">7.1</a>); región como señal blanda (<a href="#s7-2">7.2</a>); probabilidad de la oportunidad para priorizar RRs (<a href="#s4">4</a>, <a href="#s7-2">7.2</a>); campos de la app para extensión e intereses (<a href="#s8-1">8.1</a>); días en bench con parciales y N = 14 (<a href="#s15">15</a>); piloto en Argentina (<a href="#s14">14</a>).</p>
+
+<!-- 3 -->
+<h2 id="s3"><span class="num">03</span>Objetivo y time-box del spike</h2>
+<p><strong>Objetivo:</strong> responder qué datos existen, cómo leerlos y si el matching es viable, antes de estimar el MVP.</p>
+<p><strong>Time-box:</strong> 5 días hábiles de trabajo técnico, solo consultas descartables. El discovery con staffing sigue en reuniones quincenales (<a href="#s18">sección 18</a>).</p>
+<p><strong>Criterio de salida:</strong> cada pregunta de la <a href="#s16">sección 16</a> tiene respuesta, responsable y un sí/no sobre si es automatizable.</p>
+
+<!-- 4 -->
+<h2 id="s4"><span class="num">04</span>Qué datos traer de Salesforce y de dónde</h2>
+<p>Todo lo de esta tabla está <span class="pill unv">sin verificar</span> en el org. Los reportes de hoy (<a href="#s2">sección 2</a>) leen estos objetos; Lucas lista cuáles necesita para unificarlos.</p>
+<div class="table-wrap">
+<table class="wide">
+  <thead><tr><th>Dato</th><th>Objeto</th><th>Campos</th><th>Notas</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Persona</strong> <span class="pill unv">sin verificar</span></td><td><code>Contact</code></td><td><code>Name</code>, <code>Title</code>, <code>pse__Resource_Role__c</code>, <code>pse__Group__c</code> (Cost Center, "Practice" desde junio 2026), <code>pse__Practice__c</code> (entidad legal), <code>pse__Region__c</code>, <code>Country__c</code>, <code>Contractor__c</code>, <code>Reports_To__c</code>. Filtros: <code>pse__Is_Resource_Active__c = true</code>, <code>pse__Exclude_From_Time_Calculations__c = false</code></td><td>Seniority, zona horaria y CV: no encontrados. <code>Reports_To__c</code> = manager directo (12.3). <code>Country__c</code> filtra el piloto</td></tr>
+    <tr><td><strong>Skills y nivel</strong> <span class="pill unv">sin verificar</span></td><td><code>pse__Skill_Certification_Rating__c</code></td><td><code>pse__Resource__c</code>, <code>Skill_or_Certification_Name__c</code>, <code>pse__Numerical_Rating__c</code> (1 Novice, 2 Intermediate, 3 Expert), <code>Reviewed_by_Manager__c</code>, <code>Date_Last_Reviewed__c</code></td><td>Posible autodeclaración; a menudo incompleto</td></tr>
+    <tr><td><strong>Resource Request</strong> <span class="pill unv">sin verificar</span></td><td><code>pse__Resource_Request__c</code></td><td>rol, <code>pse__Start_Date__c</code>, <code>pse__End_Date__c</code>, % de asignación, <code>pse__Status__c</code>, <code>pse__Resource_Held__c</code>, <code>pse__Staffer_Resource__c</code>, proyecto, región, <strong>Notes</strong>, <strong>Role Description</strong> (nombres de API sin confirmar)</td><td>Notes + Role Description = fuente de requisitos. Región imprecisa. "Match Resources" nativo ordena por disponibilidad</td></tr>
+    <tr><td><strong>Skills requeridas</strong> <span class="pill unv">sin verificar</span></td><td>Probable <code>pse__Resource_Skill_Request__c</code></td><td>Sin verificar</td><td>Se usan poco: señal opcional</td></tr>
+    <tr><td><strong>Probabilidad de la oportunidad</strong> <span class="pill unv">sin verificar</span></td><td><code>Opportunity</code>, vinculada desde el RR (directo o vía proyecto)</td><td><code>StageName</code>, <code>Probability</code>, <code>CloseDate</code></td><td>Prioriza RRs para recruiters; <strong>nunca</strong> se muestra al empleado</td></tr>
+    <tr><td><strong>Bench</strong> <span class="pill unv">sin verificar</span></td><td><code>Bench_Snapshot__c</code></td><td><code>Resource__c</code>, <code>Remaining_Hours__c</code>, <code>Start_Date__c</code>. Filtro: <code>Version__c = 'Current Bench'</code>, <code>Is_Week_of_Snapshot__c = true</code>. Categorías: 1 Fully Available, 2 Partially, 3 Upcoming RR, 4 Upcoming Assignment, 5 Fully Utilized, 6 New Hire, 7 Pending Departure</td><td><strong>Semanal</strong>. Falta saber qué lee el Resource Planner</td></tr>
+    <tr><td><strong>Asignaciones</strong> <span class="pill unv">sin verificar</span></td><td><code>pse__Assignment__c</code></td><td><code>pse__Resource__c</code>, <code>pse__Project__c</code>, rol, % asignado, <code>pse__Start_Date__c</code>, <code>pse__End_Date__c</code>. Filtros: <code>pse__Status__c != 'Closed'</code>, <code>pse__Time_Excluded__c = false</code></td><td>Base para holds, reemplazos y días en bench. Faltan extensiones</td></tr>
+    <tr><td><strong>Proyecto</strong> <span class="pill unv">sin verificar</span></td><td><code>pse__Proj__c</code></td><td>nombre, tipo, cuenta, oportunidad</td><td>Base para detectar placeholders</td></tr>
+  </tbody>
+</table>
+</div>
+<p><strong>Ejemplo de consulta</strong> (boceto; no se pudo ejecutar):</p>
+<div class="code-wrap"><pre><code>-- Asignaciones abiertas que terminan en los próximos 30 días
+SELECT pse__Resource__c, pse__Project__c, pse__End_Date__c
+FROM pse__Assignment__c
+WHERE pse__Status__c != 'Closed'
+  AND pse__Time_Excluded__c = false
+  AND pse__End_Date__c = NEXT_N_DAYS:30</code></pre></div>
+
+<!-- 5 -->
+<h2 id="s5"><span class="num">05</span>Cómo conectarse y permisos</h2>
+<p><strong>Mecanismo:</strong> API REST con SOQL desde Python (<code>simple-salesforce</code>) y OAuth JWT bearer (el servidor se autentica con un certificado, sin login de una persona). <strong>Solo lectura: la app nunca escribe en PSA.</strong></p>
+<p><strong>Qué necesita hacer el admin de Salesforce:</strong></p>
+<ol class="steps">
+  <li>Crear un <strong>usuario de integración</strong> de solo lectura con API habilitada.</li>
+  <li>Crear la <strong>Connected App</strong> pre-autorizada por perfil o permission set (evita el error actual).</li>
+  <li>Dar lectura y FLS (permiso por campo) sobre la <a href="#s4">sección 4</a>, más <code>pse__Skill__c</code>, <code>pse__Region__c</code>, <code>pse__Group__c</code> y <code>pse__Practice__c</code>.</li>
+  <li>Confirmar que el sharing no restringe por región (si no, se vería parte del bench sin aviso).</li>
+</ol>
+<p><strong>Frecuencia:</strong> sincronización automática (a definir, <a href="#s15">sección 15</a>) más refresco a pedido (CU-12).</p>
+
+<!-- 6 -->
+<h2 id="s6"><span class="num">06</span>Vista de bench <span class="pill p1">MVP P1</span></h2>
+<p>Reemplaza la planilla sin imitarla. Responde: ¿a quién atiendo hoy? Es el "gancho" del producto.</p>
+<figure class="wireframe" style="margin-inline:0">
+<div class="code-wrap"><pre aria-label="Wireframe de la vista de bench">┌ Bench Match ─ [Buscar persona/skill]          Sync hace 12 min ● ┐
+│ Filtros: [Mis personas ▾][Práctica][País: AR][Skill][+]          │
+│ Vista: (●Necesita acción) (Todos)                Orden: Urgencia │
+├──────────────────────────────────────────────────────────────────┤
+│ ▌REQUIERE ACCIÓN HOY (4)                                         │
+│ ▌█ Ana Pérez · Sr QA · AR  [Upcoming RR] Sale en 6d  ⚑Reserva 2d │
+│ ▌  Match: QA Lead 80–90% · 100% disp. · Interés: AI · Rec: Juan  │
+│ ▌ENTRAN A BENCH (≤14d) (7)  ▌EN BENCH (12)  ▌CON RESERVA (3)     │
+└──────────────────────────────────────────────────────────────────┘
+Panel lateral: Cabecera → Disponibilidad (+ extensión) → Match (por requisito)
+→ Skills 1–3 → Intereses → Reserva → Recruiter/notas → Historial</pre></div>
+<figcaption><p>"Ana Pérez" es ficticia.</p></figcaption>
+</figure>
+
+<h3>Agrupación y orden</h3>
+<ul>
+  <li>Grupos por urgencia: Requiere acción, Entran a bench, En bench, Con reserva. Dentro de cada grupo, por fecha más cercana.</li>
+  <li>La categoría de Salesforce es un chip secundario. Los 7 chips comparten forma neutra y se distinguen por ícono y texto.</li>
+  <li>Extensión <strong>confirmada</strong>: la persona sale de "Entran a bench". Extensión <strong>probable</strong>: queda, con chip "ext. probable" (<a href="#s8-1">8.1</a>).</li>
+</ul>
+<h3>Fila (2 líneas, con modo compacto)</h3>
+<ul>
+  <li>Línea 1: nombre, rol, región, chip de categoría y <strong>un solo</strong> indicador de tiempo ("sale en 6d" o "22d en bench").</li>
+  <li>Línea 2: mejor match, % disponible, interés y recruiter. El resto va al panel lateral.</li>
+  <li>El match se muestra como banda ("80–90%"), no como número exacto.</li>
+  <li>La franja de urgencia no depende solo del color: usa grosor, ícono y texto.</li>
+</ul>
+<h3>Filtros y estados</h3>
+<ul>
+  <li>Por defecto: "Mis personas · Necesita acción" y país del piloto. "Todos" está a un clic. Los filtros activos son chips removibles.</li>
+  <li>Estado vacío: "Nada urgente hoy" y el próximo evento.</li>
+  <li>Si la última sync tiene más de 24 h: banner "Datos de hace X h".</li>
+</ul>
+
+<!-- 7 -->
+<h2 id="s7"><span class="num">07</span>Matching con LLM <span class="pill p2">MVP P2</span></h2>
+<p>El LLM produce el %. El código no puntúa: congela requisitos, recorta candidatos, valida y cachea. Formaliza lo que staffing hoy hace a mano con Claude y mejora "Match Resources".</p>
+
+<h3 id="s7-1">7.1 Requisitos congelados por RR</h3>
+<p>Sonnet (<code>claude-sonnet-5-5</code>) convierte cada RR (<strong>Notes + Role Description</strong>; los registros hijos de skills, si existen, como señal opcional) en una lista fija de requisitos <code>{id, text, kind: must|nice, weight}</code>, cacheada por versión del RR. Todos los candidatos se miden contra los mismos requisitos. La región se interpreta con flexibilidad: "Sudamérica" puede ser un país.</p>
+
+<h3 id="s7-2">7.2 Shortlist antes de gastar</h3>
+<div class="table-wrap">
+<table class="mid">
+  <thead><tr><th>Paso</th><th>Qué hace</th><th>Quién</th><th>Volumen por RR</th></tr></thead>
+  <tbody>
+    <tr><td>1. Filtros duros</td><td>Excluye categorías 5 (Fully Utilized) y 7 (Pending Departure), salvo hold o capacidad ofrecida (CU-16). Ventana de disponibilidad. La región <strong>no</strong> filtra: va al LLM</td><td>Código</td><td class="num-col">Todo el bench</td></tr>
+    <tr><td>2. Recall amplio</td><td>Coincidencia laxa de nombres de skills. Solo recorta, no puntúa</td><td>Código</td><td class="num-col">~40</td></tr>
+    <tr><td>3. Triage</td><td>Haiku (<code>claude-haiku-5-5</code>) clasifica alto/medio/bajo, en lotes de 20</td><td>LLM</td><td class="num-col">40 → 8</td></tr>
+    <tr><td>4. Scoring</td><td>Sonnet puntúa contra los requisitos congelados</td><td>LLM</td><td class="num-col">8</td></tr>
+  </tbody>
+</table>
+</div>
+<ul>
+  <li><strong>Prioridad entre RRs:</strong> la lista se ordena y filtra por probabilidad de la oportunidad y fecha de inicio (CU-19). No cambia el %.</li>
+  <li><strong>Intereses:</strong> "intereses / próximo desafío" (<a href="#s8-1">8.1</a>) entra como preferencia, no como requisito. Vuelve como <code>interest_fit</code>, sin modificar el %.</li>
+</ul>
+
+<h3>7.3 Contrato de salida</h3>
+<p>Por cada par: veredicto por requisito con evidencia y un % global.</p>
+<div class="code-wrap"><pre><code>{
+  "rr_id": "a0X..",
+  "candidate_id": "003..",
+  "rubric_version": "r1",
+  "requirements": [
+    {"req_id": "R1", "verdict": "met", "evidence": "Java rating 3", "evidence_ref": "skills.Java"}
+  ],
+  "overall_pct": 78,
+  "interest_fit": "yes",
+  "confidence": "high",
+  "summary": "&lt;= 240 caracteres"
+}</code></pre></div>
+<p><code>verdict</code> acepta <code>met|partial|missing</code>; <code>interest_fit</code>, <code>yes|partial|no|unknown</code>; <code>confidence</code>, <code>high|med|low</code>.</p>
+
+<h3>7.4 Validador (en código)</h3>
+<ul>
+  <li><strong>Esquema JSON estricto.</strong> Los <code>req_id</code> coinciden con la lista congelada; <code>rr_id</code> y <code>candidate_id</code>, con los enviados.</li>
+  <li><strong>Evidencia real.</strong> Cada <code>evidence_ref</code> apunta a un campo efectivamente enviado.</li>
+  <li><strong>% coherente.</strong> Se recalcula un agregado ponderado (met = 1, partial = 0,5, missing = 0). Si difiere del <code>overall_pct</code> en más de 10 puntos, o falta un <code>must</code> y el % supera 60: un reintento; si falla de nuevo, <code>needs_review</code>.</li>
+  <li><strong>Error de parseo:</strong> un reintento; después, fila de error.</li>
+  <li><strong>Circuit breaker:</strong> presupuesto diario de USD 10. Si se supera, se sirven los últimos resultados marcados <code>stale</code>.</li>
+</ul>
+
+<h3>7.5 Estabilidad</h3>
+<p>Temperatura 0, prompt y rúbrica versionados, y clave de caché:</p>
+<div class="code-wrap"><pre><code>sha256(model, prompt_v, rubric_v, req_set_hash, candidate_profile_hash)</code></pre></div>
+<p>Solo se repuntúa si cambia la clave. Temperatura 0 sola <strong>no</strong> es determinística; la caché sí. El Artifact de Vicky sirve como línea de base para comparar.</p>
+
+<h3>7.6 Qué datos se envían al LLM</h3>
+<p>Id de Salesforce, skills con rating, rol, ventana de disponibilidad, intereses y requisitos del RR. <strong>Nunca</strong> nombres, emails, compensación, el hold ni la probabilidad. Notes, Role Description e intereses se redactan antes de enviar.</p>
+
+<h3>7.7 Costo estimado</h3>
+<p><strong>Escala:</strong> ~750 personas y ~120 proyectos activos en Digital Agency; supuesto de 150 RRs abiertos. Después del recall el costo depende de los RRs, no del headcount: llegan ~40 candidatos por RR.</p>
+<p>Precios supuestos por millón de tokens (<strong>verificar precios vigentes</strong>): Haiku USD 1 entrada / USD 5 salida; Sonnet USD 3 / USD 15.</p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Etapa</th><th>Volumen</th><th>Costo</th></tr></thead>
+  <tbody>
+    <tr><td>Triage Haiku</td><td class="num-col">6.000 candidatos; 1,8M / 0,18M tokens</td><td class="num-col">≈ USD 2,70</td></tr>
+    <tr><td>Scoring Sonnet</td><td class="num-col">1.200 pares × 2,5k / 0,7k</td><td class="num-col">≈ USD 21,60</td></tr>
+    <tr><td>Requisitos</td><td class="num-col">—</td><td class="num-col">&lt; USD 1</td></tr>
+    <tr><td><strong>Frío</strong></td><td class="num-col">todo</td><td class="num-col"><strong>≈ USD 25</strong></td></tr>
+    <tr><td><strong>Día normal</strong></td><td class="num-col">~15% cambia</td><td class="num-col"><strong>≈ USD 4</strong></td></tr>
+  </tbody>
+</table>
+</div>
+<p class="footnote">Menos con prompt caching.</p>
+
+<!-- 8 -->
+<h2 id="s8"><span class="num">08</span>El bench como base de datos</h2>
+<h3 id="s8-1">8.1 Propiedad de los datos</h3>
+<p>Se unen por <code>sf_id</code>. <strong>Ningún campo tiene dos dueños.</strong></p>
+<h4>Espejo SF (solo sync)</h4>
+<ul>
+  <li><code>sf_contact</code>: <code>sf_id</code>, name, email, title, region, country, <code>reports_to_sf_id</code>, <code>synced_at</code></li>
+  <li><code>sf_skill_rating</code>: <code>contact_id</code>, skill, rating 1–3, cert</li>
+  <li><code>sf_assignment</code>: <code>sf_id</code>, <code>contact_id</code>, <code>project_id</code>, start, end, pct</li>
+  <li><code>sf_project</code>: <code>sf_id</code>, name, type, <code>account_id</code>, <code>opportunity_id</code></li>
+  <li><code>sf_opportunity</code>: <code>sf_id</code>, stage, probability, <code>close_date</code></li>
+  <li><code>sf_resource_request</code>: <code>sf_id</code>, role, notes, <code>role_description</code>, skills[] (opcional), start, end, pct, region, status, <code>opportunity_id</code></li>
+  <li><code>sf_bench_snapshot</code>: <code>contact_id</code>, week, category</li>
+  <li><code>role_posting</code> <span class="pill f2">Fase 2</span>: proyección generalizada de RRs abiertos, con UUID propio y sin probabilidad (<a href="#s12">sección 12</a>)</li>
+</ul>
+<h4>App (solo UI)</h4>
+<ul>
+  <li><code>bench_entry</code>: <code>contact_sf_id</code>, status, notes, owner, version, orphan, <code>updated_by/at</code></li>
+  <li><code>bench_comment</code> (append-only): <code>entry_id</code>, body, author, at</li>
+  <li><code>person_interest</code>: <code>contact_sf_id</code>, "próximo desafío", tags, source (<code>recruiting</code> hoy, <code>employee</code> en Fase 2), <code>updated_by/at</code></li>
+  <li><code>assignment_extension</code>: <code>assignment_sf_id</code>, status <code>probable|confirmada</code>, fin estimado, owner, nota</li>
+  <li><code>placeholder_project</code>: <code>project_sf_id</code>, <code>hold_type</code>, <code>detected_by</code>, <code>confirmed_by</code>, active</li>
+  <li><code>hold</code>: <code>contact_sf_id</code>, <code>assignment_sf_id</code>, <code>placeholder_id</code>, type, reason, owner, <code>expires_at</code>, status</li>
+  <li><code>contact_override</code> y <code>capacity_offer</code> (<a href="#s12-3">12.3</a> y <a href="#s11-1">11.1</a>)</li>
+  <li><code>audit_event</code> (append-only): entity, <code>entity_id</code>, field, old, new, actor, source, at</li>
+  <li>Notificaciones (<a href="#s10-3">10.3</a>)</li>
+  <li>Derivadas: <code>requirement_set</code>, <code>match_result</code>, <code>llm_usage</code> (hashes, JSON, modelo, costo, día)</li>
+</ul>
+
+<h3>8.2 Conflictos y auditoría</h3>
+<ul>
+  <li><strong>Salesforce gana en hechos de disponibilidad</strong> (asignaciones, categoría de bench). <strong>La app gana en el flujo de trabajo</strong> (estado, intereses, extensiones, notas, holds).</li>
+  <li>Si SF carga una nueva fecha de fin, la <code>assignment_extension</code> se cierra sola.</li>
+  <li>Un Contact que desaparece de Salesforce deja su <code>bench_entry</code> como <code>orphan</code>; nunca se borra.</li>
+  <li>Ediciones concurrentes: bloqueo optimista con <code>version</code>; el segundo en guardar recarga.</li>
+  <li>Cada escritura de la app genera un <code>audit_event</code> con <code>source</code> = <code>ui</code>, <code>migration</code> o <code>system</code>.</li>
+</ul>
+
+<h3 id="s8-3">8.3 Migración única de la planilla</h3>
+<div class="callout warn">
+  <p class="callout-label">Dato sensible</p>
+  <p>La planilla tiene acceso restringido, nunca va al repo ni al LLM, y la copia de trabajo se borra al terminar.</p>
+</div>
+<ol class="steps">
+  <li>Tomás exporta a CSV; cada fila se cruza localmente con un Contact por email.</li>
+  <li>Mapear columnas: disponible total/parcial, disponible desde, rol, hold y fecha del hold (→ <code>hold</code>). Días en bench se recalcula (<a href="#s15">sección 15</a>).</li>
+  <li>Reporte de filas sin coincidencia para revisión manual.</li>
+  <li>Dry run (simulación sin escribir) e importación con <code>source = migration</code>.</li>
+  <li>Congelar la planilla en solo lectura. No hay sincronización bidireccional.</li>
+</ol>
+
+<!-- 9 -->
+<h2 id="s9"><span class="num">09</span>Reservas en proyectos placeholder (holds)</h2>
+<p><strong>Problema:</strong> quien está en un placeholder figura asignado, desaparece del bench y el motivo no queda escrito.</p>
+<h3>9.1 Detección: registro + sugerencias</h3>
+<p>Heurísticas proponen candidatos: nombre con bench, hold, reserve o placeholder; sin cuenta ni oportunidad; muchos asignados sin fin. Un recruiter (o admin) confirma y asigna el tipo.</p>
+<p><strong>Descartado:</strong> detección automática (falsos positivos) y registro solo manual (se pierden placeholders nuevos).</p>
+<h3>9.2 Campos del hold</h3>
+<p>Una asignación a un placeholder confirmado crea un <strong>hold en borrador</strong>. Para activarlo son obligatorios: tipo, owner, motivo y vencimiento (por defecto 30 días, renovable).</p>
+<h3>9.3 "Disponible con reserva"</h3>
+<ul>
+  <li>Grupo "Con reserva" en la vista (<a href="#s6">sección 6</a>) con motivo, tipo, owner y vencimiento. No va al LLM ni cambia el %.</li>
+  <li>Un RR del mismo tipo que un hold muestra primero, marcados, a los retenidos de ese tipo (CU-11).</li>
+</ul>
+<h3>9.4 Avisos y liberación</h3>
+<ul>
+  <li>Aviso al owner según la <a href="#s10">sección 10</a> (≤ 48 h antes del vencimiento).</li>
+  <li>Liberar deja el hold en <code>released_pending_sf</code> hasta que termine la asignación en Salesforce.</li>
+</ul>
+<h3 id="s9-5">9.5 Reglas a acordar con Recruiting</h3>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Regla</th><th>Propuesta</th></tr></thead>
+  <tbody>
+    <tr><td>Qué hace que un proyecto sea placeholder</td><td>Confirmación manual sobre sugerencias</td></tr>
+    <tr><td>Quién crea / quién libera</td><td>Cualquier recruiter crea; libera el owner o un admin</td></tr>
+    <tr><td>Al vencer</td><td>La persona vuelve al bench sin hold y se avisa al owner. PSA no se toca</td></tr>
+    <tr><td>¿Se ofrece a un RR de otro tipo?</td><td>Sí, con advertencia de hold</td></tr>
+    <tr><td>Métricas</td><td>Categoría separada "reservado"</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 10 -->
+<h2 id="s10"><span class="num">10</span>Notificaciones sin ruido</h2>
+<p><strong>Problema:</strong> si cada re-score o cambio de categoría avisa, la gente silencia la app y pierde lo urgente.</p>
+<h3>10.1 Política por evento</h3>
+<div class="table-wrap">
+<table class="wide">
+  <thead><tr><th>Evento</th><th>Canal</th><th>Frecuencia</th><th>Agrupación</th><th>Quién</th></tr></thead>
+  <tbody>
+    <tr><td>Entra a bench en ≤ 14 días / pasa a Upcoming o Pending. Se omite con extensión confirmada</td><td>In-app</td><td>Digest diario 9:00</td><td>"5 personas entran a bench la semana próxima"</td><td>Recruiter owner</td></tr>
+    <tr><td>La persona entra a bench en ≤ 14 días</td><td>In-app</td><td>Una vez</td><td>"En dos semanas entrás en bench, ¿qué querés hacer?"</td><td>La persona <span class="pill f2">Fase 2</span></td></tr>
+    <tr><td>Match fuerte nuevo (cruza umbral)</td><td>In-app destacado</td><td>Tiempo real, máx 1 cada 4 h</td><td>Por persona: "Ana: 3 roles nuevos"</td><td>Owner</td></tr>
+    <tr><td>Reserva por vencer (≤48 h)</td><td>In-app urgente</td><td>Tiempo real, una vez</td><td>Sin agrupar</td><td>Owner de la reserva</td></tr>
+    <tr><td>RR nuevo coincide con tipo de reserva</td><td>In-app</td><td>Digest diario</td><td>Por reserva</td><td>Owner de la reserva</td></tr>
+    <tr><td>Empleado alza la mano (interés o capacidad)</td><td>In-app destacado</td><td>Tiempo real</td><td>Sin agrupar</td><td>Recruiter owner + manager directo <span class="pill f2">Fase 2</span></td></tr>
+    <tr><td>Re-score sin cambio de banda</td><td>Ninguno</td><td>Nunca</td><td>—</td><td>Nadie</td></tr>
+  </tbody>
+</table>
+</div>
+<h3 id="s10-2">10.2 Reglas</h3>
+<ul>
+  <li><strong>Solo cambios materiales.</strong> Histéresis: entra a "match fuerte" con ≥ 80%, sale con &lt; 70%. Oscilar entre 75 y 82 no avisa.</li>
+  <li><strong>Dedupe y cooldown.</strong> Clave <code>(tipo, sujeto, destinatario, día)</code>; cooldown de 72 h para match fuerte y 24 h para reserva.</li>
+  <li><strong>Ruteo al owner.</strong> Sin owner → practice lead, marcado "sin dueño". Nunca broadcast.</li>
+  <li><strong>Tope.</strong> Máximo 5 inmediatas por usuario y día, por prioridad. El excedente va al digest como "+N agrupadas".</li>
+  <li><strong>Control del usuario.</strong> Seguir, silenciar o posponer por persona y tipo de evento. Al pasar a ser owner, se sigue automáticamente.</li>
+  <li><strong>Horario de silencio:</strong> 19 a 9 y fines de semana; lo que llega va al digest.</li>
+  <li><strong>Bandeja como lista de tareas.</strong> Pestañas "Requiere acción" e "Info". Cada ítem trae una acción directa.</li>
+  <li><strong>Medir la molestia.</strong> Descartes sin abrir &gt; 60% o silenciamientos &gt; 10% semanal → revisar el umbral.</li>
+  <li><strong>Modo baseline.</strong> La primera sync y los backfills registran el estado sin emitir nada.</li>
+</ul>
+<h3 id="s10-3">10.3 Mecánica</h3>
+<p>Sin message broker. Escriben en la outbox <code>domain_event</code> las acciones de la app (misma transacción) y un <code>diff_job</code> que compara el espejo tras cada sync.</p>
+<div class="code-wrap"><pre aria-label="Flujo de notificaciones">sync -&gt; diff_job --+
+acción en app -----+-&gt; domain_event (outbox)
+                          | cada 5 min
+                     dispatcher: ruteo -&gt; dedupe/cooldown -&gt; preferencias
+                          -&gt; horario de silencio -&gt; tope?
+                         /                     \
+               inmediata (in-app)          cola de digest
+                                               | diario
+                                          digest_job -&gt; bandeja</pre></div>
+<ul>
+  <li><strong>Tablas:</strong> <code>domain_event</code>, <code>notification</code> (<code>dedupe_key</code> UNIQUE, <code>mode</code> = <code>immediate|digest|suppressed</code>), <code>notification_delivery</code>, <code>notification_counter</code>, <code>notification_pref</code>, <code>digest</code>, <code>match_band_state</code>.</li>
+  <li><strong>Canales:</strong> adaptador; solo <code>in_app</code> implementado. Mail y Slack, después.</li>
+</ul>
+
+<!-- 11 -->
+<h2 id="s11"><span class="num">11</span>Casos de uso</h2>
+<h4>Actores</h4>
+<ul>
+  <li><strong>Recruiter/Staffing:</strong> un solo rol. Edita el bench, holds, extensiones e intereses; ve matches.</li>
+  <li><strong>Admin:</strong> migración, dominios, roles y overrides de contacto; puede confirmar placeholders.</li>
+  <li><strong>Empleado:</strong> solo desde Fase 2, bajo los controles de la <a href="#s12">sección 12</a>.</li>
+  <li><strong>Manager directo:</strong> recibe interés y ofertas de capacidad de su gente (Fase 2).</li>
+  <li><strong>Sistemas:</strong> PSA (solo lectura) y el LLM.</li>
+</ul>
+<div class="table-wrap">
+<table class="mid">
+  <thead><tr><th>ID</th><th>Caso de uso</th><th>Alcance</th></tr></thead>
+  <tbody>
+    <tr><td class="id">CU-01</td><td>Recruiter ve y filtra el bench agrupado por urgencia</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-02</td><td>Recruiter edita un registro de bench con historial</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-03</td><td>Admin migra la planilla una vez</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-04</td><td>Recruiter ve candidatos rankeados para un RR, con % y explicación por requisito</td><td><span class="pill p2">MVP P2</span></td></tr>
+    <tr><td class="id">CU-05</td><td>Recruiter ve los mejores RRs para una persona</td><td><span class="pill p2">MVP P2</span></td></tr>
+    <tr><td class="id">CU-06</td><td>Top-N reemplazos precalculados para asignaciones que terminan en N días</td><td><span class="pill pend">Decisión pendiente</span></td></tr>
+    <tr><td class="id">CU-07</td><td>Marcar un proyecto como placeholder y asignarle tipo</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-08</td><td>Ver retenidos como "disponible con reserva"</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-09</td><td>Crear una reserva (campos obligatorios validados)</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-10</td><td>Revisar reservas por vencer: renovar, liberar o dejar vencer</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-11</td><td>RR nuevo del tipo de una reserva: retenidos de ese tipo primero</td><td><span class="pill p2">MVP P2</span></td></tr>
+    <tr><td class="id">CU-12</td><td>Refresco a pedido desde Salesforce</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-13</td><td>Ver frescura de la última sync y del último match</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-14</td><td>Empleado en bench ve que hay oportunidades para su perfil: brief genérico y su match de skills (fuertes y débiles)</td><td><span class="pill f2">Fase 2</span></td></tr>
+    <tr><td class="id">CU-15</td><td>Empleado marca interés en un rol → llega a su manager directo y a Recruiting</td><td><span class="pill f2">Fase 2</span></td></tr>
+    <tr><td class="id">CU-16</td><td>Empleado asignado alza la mano con capacidad sobrante</td><td><span class="pill later">Later</span></td></tr>
+    <tr><td class="id">CU-17</td><td>Recruiter marca una asignación con extensión probable o confirmada</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-18</td><td>Recruiter carga "intereses / próximo desafío"</td><td><span class="pill p1">MVP P1</span></td></tr>
+    <tr><td class="id">CU-19</td><td>Recruiter ordena y filtra RRs por probabilidad de la oportunidad y fecha</td><td><span class="pill p2">MVP P2</span></td></tr>
+    <tr><td class="id">CU-20</td><td>Recruiter ve la demanda de skills: skills, roles y certificaciones más pedidos, sin proyectos</td><td><span class="pill pend">Decisión pendiente</span></td></tr>
+    <tr><td class="id">CU-21</td><td>Empleado ve la demanda de skills para saber qué estudiar</td><td><span class="pill f2">Fase 2</span></td></tr>
+    <tr><td class="id">CU-22</td><td>Empleado recibe "en dos semanas entrás en bench" y edita sus intereses</td><td><span class="pill f2">Fase 2</span></td></tr>
+    <tr><td class="id">CU-23</td><td>Empleado responde una encuesta corta por rol: interés y conocimiento de 1 a 5 estrellas</td><td><span class="pill later">Later</span></td></tr>
+  </tbody>
+</table>
+</div>
+<p>Todo lo de Fase 2 sigue la <a href="#s12">sección 12</a>, aprobada por Chango y Nahuel. <strong>CU-06</strong> es barato: la asignación que termina funciona como un RR sintético para el mismo motor. Tomás lo valoró. <strong>CU-14</strong> es el objetivo original de Lucas; lo frena la privacidad, no la técnica.</p>
+
+<h3 id="s11-1">11.1 Capacidad parcial (CU-16) <span class="pill later">Later</span></h3>
+<p>Alguien puede estar 100% asignado y tener un 15% libre para capacitarse o ayudar. Hoy eso no se ve.</p>
+<ul>
+  <li><strong>Modelo:</strong> <code>capacity_offer(id, contact_id, pct, purpose, start, end, status, manager_id_snap, recruiter_id_snap, note)</code>, con <code>status</code> = <code>open|accepted|withdrawn|expired|stale</code>. Es de la app; no se escribe en Salesforce.</li>
+  <li><strong>Matching:</strong> solo RRs de asignación parcial con % ≤ al ofrecido, con <code>source = 'offered_capacity'</code>.</li>
+  <li><strong>No es bench.</strong> Se marca "capacidad ofrecida" y nunca cuenta en métricas de bench.</li>
+  <li><strong>Vigencia:</strong> pasa a <code>stale</code> si la asignación en SF + la oferta superan el 100% o si terminó el período.</li>
+</ul>
+
+<!-- 12 -->
+<h2 id="s12"><span class="num">12</span>Privacidad del proyecto: qué ve el empleado <span class="pill f2">Fase 2</span></h2>
+<p><strong>Requisito de los clientes:</strong> el empleado no debe saltear la jerarquía contactando al proyecto por su cuenta. Ve los <strong>roles</strong> pedidos, pero no el proyecto, el cliente, personas, nombres ni nada que permita identificar o contactar a alguien del proyecto.</p>
+<p><strong>Canales de contacto:</strong> los <strong>únicos</strong> canales de un empleado sobre un rol son su <strong>manager directo</strong> (de <code>Reports_To__c</code>) o <strong>recruiting</strong>. Escribirle directo a recruiting está bien. El interés y las ofertas de capacidad llegan a ambos.</p>
+<p><strong>Decisión de producto:</strong> <strong>todos</strong> los roles pedidos son visibles para los empleados. No hay umbral mínimo de postings similares; la protección es la generalización (<a href="#s12-1">12.1</a>).</p>
+<div class="callout">
+  <p class="callout-label">Dirección acordada con staffing · aprobado por Chango y Nahuel</p>
+  <p>La persona en bench sabe que hay oportunidades para su perfil y ve un brief genérico sin nombre ni proyecto ("como Tinder sin ver a la otra persona"). Ve dónde está fuerte, dónde está débil y qué es lo más pedido, para saber qué estudiar.</p>
+  <p>Aviso en tono amable, no como alerta roja:</p>
+  <p class="quote-notice">"Si te interesa, hablá con tu manager directo o con recruiting."</p>
+</div>
+<p><strong>Límite de los datos:</strong> los briefs de venta suelen no estar en Salesforce. El brief genérico sale de Notes + Role Description; si faltan, el posting muestra rol, seniority y skills.</p>
+
+<h3 id="s12-1">12.1 Visibilidad</h3>
+<div class="table-wrap">
+<table class="wide">
+  <thead><tr><th>Entidad</th><th>Mostrar</th><th>Generalizar</th><th>Ocultar</th></tr></thead>
+  <tbody>
+    <tr><td><strong>RR</strong></td><td>Rol normalizado al catálogo, seniority, brief y requisitos sanitizados, skill tags del catálogo</td><td>Inicio → mes o trimestre; % de asignación → bandas (≤50 / 51–99 / 100); duración → rango; región → país o región multipaís; practice → nivel práctica</td><td>Id de SF, Notes y Role Description crudas, proyecto, opportunity/account, <strong>probabilidad</strong>, Suggested/Held resource, assignment, fecha de fin, owner, personas</td></tr>
+    <tr><td><strong>Proyecto</strong></td><td>—</td><td>—</td><td>Todo</td></tr>
+    <tr><td><strong>Resultado de match</strong></td><td>Banda propia, skills fuertes y débiles, explicación segura</td><td>—</td><td>Otros candidatos, score crudo, explicación del recruiter, evidencia que cite Notes</td></tr>
+    <tr><td><strong>Demanda de skills</strong></td><td>Skills, roles y certificaciones más pedidos</td><td>Conteos en bandas</td><td>Proyectos, clientes, RRs individuales</td></tr>
+    <tr><td><strong>Hold</strong></td><td>Como mucho, al propio empleado: "en proceso"</td><td>—</td><td>Tipo, owner, motivo, placeholder</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>12.2 Controles</h3>
+<ul>
+  <li><strong>Crítico — proyección <code>role_posting</code>.</strong> La sync la arma solo con campos permitidos y generalizados, con UUID aleatorio no derivable del Id de SF. Los endpoints de empleado leen solo esa tabla. Se arma <strong>en la sync y no al pedir:</strong> si filtrara el serializer, una regresión expondría todo.</li>
+  <li><strong>Crítico — dos salidas del LLM.</strong> Notes y Role Description traen nombres de cliente, producto y personas. La explicación del recruiter usa el texto crudo; la del empleado, solo requisitos sanitizados y su perfil. Un <strong>gate de redacción</strong> la compara contra una denylist armada en la sync (cuenta, opportunity, proyecto, equipo, productos, email/URL/teléfono, Id de SF). Si matchea: se descarta, se muestra una plantilla y se registra. La salida se escapa.</li>
+  <li><strong>Alto — rutas <code>/api/employee/*</code>.</strong> Separadas; rol validado en el servidor en cada request. DTO (objeto de respuesta) con allowlist de campos, sin <code>include</code>/<code>fields</code>/<code>expand</code>. Fila <code>person_id == usuario de sesión</code>, ids opacos, 404 indistinguible de 403.</li>
+  <li><strong>Alto — skills raras.</strong> Cuentan como identificadores: se generalizan al catálogo.</li>
+  <li><strong>Alto — "me interesa" y capacidad.</strong> Ticket visible solo para el manager directo y Recruiting, con rate limit. Respuesta siempre genérica: sin otros candidatos, cantidades, estado ni nombres.</li>
+  <li><strong>Medio</strong> — sin búsqueda de personas; tests de 403 con token de empleado; auditoría sin texto crudo en logs; alertas por enumeración; la sync despublica RRs cerrados.</li>
+  <li><strong>Bajo</strong> — marca de agua con el email del usuario.</li>
+</ul>
+
+<h3 id="s12-3">12.3 Tu contacto</h3>
+<ul>
+  <li><strong>Manager:</strong> de <code>Reports_To__c</code> solo si apunta a un Contact activo, distinto de la persona y sin ciclo. Si no, el recruiter del pool. Un <code>contact_override</code> de admin siempre gana.</li>
+  <li><strong>Snapshot:</strong> cada interés u oferta guarda los contactos resueltos en ese momento.</li>
+  <li><strong>UI:</strong> "Tus canales: tu manager directo (nombre) o recruiting". Ningún otro dato de contacto.</li>
+</ul>
+
+<h3 id="s12-4">12.4 Riesgos residuales</h3>
+<ul>
+  <li><strong>Expectativas y frustración</strong> ("es la quinta vez que dije que encajo y no me eligieron"). Mitigación: el texto aclara que marcar interés no es postularse; Recruiting ve cuántas veces marcó interés cada persona para priorizar una devolución.</li>
+  <li><strong>Saltear el proceso</strong> escribiéndoles a directores. Mitigación: sin nombres ni proyecto y aviso de canales.</li>
+  <li><strong>Re-identificación de roles raros — riesgo aceptado por decisión de producto.</strong> Mitigación: generalización, gate de redacción y revisión de postings inusuales por Recruiting.</li>
+  <li>Un empleado con acceso a PSA podría buscar el RR por rol, mes y región. El sharing de SF tiene que restringirlo.</li>
+  <li>El conocimiento interno le gana a cualquier generalización; la denylist no detecta typos, nombres en clave ni paráfrasis.</li>
+</ul>
+
+<!-- 13 -->
+<h2 id="s13"><span class="num">13</span>Arquitectura propuesta</h2>
+<div class="code-wrap"><pre aria-label="Diagrama de arquitectura">[Scheduler / botón Refresh]
+          |
+          v
+   [Sync worker] --JWT / SOQL (solo lectura)--&gt; [Salesforce PSA + Opportunity]
+          |
+          v
+ [DB: espejo SF + role_posting (solo sync) | bench, holds, intereses, extensiones, auditoría, outbox (solo UI) | matches]
+          |                    |                                  ^
+          |                    v                                  |
+          |   [diff_job -&gt; dispatcher (5 min) -&gt; digest_job]      |
+          v                                                       |
+ [Matcher: filtros -&gt; recall -&gt; Haiku triage -&gt; Sonnet scoring -&gt; validador -&gt; caché] &lt;--&gt; [Claude]
+          |-- Fase 2: salida empleado -&gt; gate de redacción
+          v
+ [API Flask: rutas de recruiter | /api/employee/* (solo role_posting)] &lt;-- Google OIDC
+          |
+          v
+ [Web UI: bench, holds, bandeja, matches por RR y por persona]</pre></div>
+<div class="table-wrap">
+<table class="wide">
+  <thead><tr><th>Decisión</th><th>Elección</th><th>Por qué</th><th>Descartado</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Matching</strong></td><td>LLM con veredictos por requisito; validador; caché por hash</td><td>Requisitos en texto libre; los veredictos lo hacen auditable</td><td>Scoring en código; "Match Resources" (ordena por disponibilidad); Sonnet en cada par (~750 × 150 = <span class="num-col">112.500</span> pares, ≈ USD 2.000 en frío)</td></tr>
+    <tr><td><strong>Datos</strong></td><td>Espejo de SF + tablas de la app, unidos por <code>sf_id</code></td><td>Editar el bench sin escribir en PSA</td><td>Objeto custom en SF; seguir con la planilla</td></tr>
+    <tr><td><strong>Almacenamiento</strong></td><td>SQLite en el MVP, Postgres después</td><td>Un desarrollador, volumen chico</td><td>—</td></tr>
+    <tr><td><strong>Integración</strong></td><td>REST/SOQL, Connected App, JWT bearer, usuario de solo lectura</td><td>Simple</td><td>Bulk API; CDC (v2); exportar reportes a mano</td></tr>
+    <tr><td><strong>Notificaciones</strong></td><td>Outbox en la DB + jobs programados</td><td>Sin infraestructura extra</td><td>Message broker</td></tr>
+    <tr><td><strong>Dónde</strong></td><td>App externa</td><td>Iteración rápida</td><td>LWC + Apex en Salesforce</td></tr>
+    <tr><td><strong>Autenticación</strong></td><td>Google OIDC en el servidor: <code>email_verified</code>, claim <code>hd</code>, 4 dominios (<code>@telus.com</code>, <code>@telusdigital.com</code>, <code>@gm2dev.com</code>, <code>@willowtree.com</code>)</td><td>Todos tienen Google corporativo</td><td>—</td></tr>
+    <tr><td><strong>Autorización</strong></td><td>Tabla de roles (recruiter, admin) en la API</td><td>La UI no es una barrera</td><td>—</td></tr>
+    <tr><td><strong>Vista del empleado</strong></td><td><code>role_posting</code> en la sync + segunda salida del LLM con gate</td><td>Lo que el empleado lee no tiene campos prohibidos</td><td>Filtrar en el serializer</td></tr>
+    <tr><td><strong>Modelos</strong></td><td><code>claude-haiku-5-5</code> triage; <code>claude-sonnet-5-5</code> requisitos y scoring</td><td>Costo vs calidad por etapa</td><td>Embeddings (otra aprobación)</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 14 -->
+<h2 id="s14"><span class="num">14</span>Alcance del MVP</h2>
+<div class="callout">
+  <p class="callout-label">Piloto</p>
+  <p>Argentina (<code>Country__c</code>), con los RRs que puedan cubrir, interpretando la región con flexibilidad. Después Brasil, US y el resto.</p>
+</div>
+<h3><span class="pill p1">MVP P1</span> Bench visible y editable</h3>
+<ul class="scope-list">
+  <li>Vista de bench y filtros (CU-01), edición con historial (CU-02), migración (CU-03).</li>
+  <li>Sync y refresco a pedido (CU-12); frescura y banner de sync vieja (CU-13).</li>
+  <li>Reservas (CU-07 a CU-10); extensiones e intereses (CU-17, CU-18).</li>
+  <li>Días en bench con asignación parcial (<a href="#s15">sección 15</a>).</li>
+  <li>SSO con Google limitado a los 4 dominios.</li>
+</ul>
+<h3><span class="pill p2">MVP P2</span> Matching con LLM</h3>
+<ul class="scope-list">
+  <li>CU-04, CU-05, CU-11 y CU-19. <strong>Prerrequisito bloqueante:</strong> aprobación de Seguridad para datos personales y del proveedor.</li>
+</ul>
+<h3>Resto del MVP</h3>
+<ul class="scope-list">
+  <li>Notificaciones in-app al recruiter (<a href="#s10">sección 10</a>).</li>
+  <li><span class="pill pend">Decisión pendiente</span> CU-06 y CU-20, si se aprueban.</li>
+  <li><strong>Trabajo oculto:</strong> reconciliar la planilla con PSA; auditoría; costo y caché del LLM; redacción; tests de autenticación.</li>
+</ul>
+<h3>Fuera (después)</h3>
+<ul class="scope-list">
+  <li>Escritura en PSA · sincronización bidireccional con la planilla · reglas de matching a mano · override manual del % · embeddings.</li>
+  <li><span class="pill f2">Fase 2</span> CU-14, CU-15, CU-21, CU-22.</li>
+  <li><span class="pill later">Later</span> CU-16, CU-23.</li>
+  <li>Mail/Slack · dashboards · CVs y entrevistas · países fuera del piloto.</li>
+</ul>
+<p class="footnote">Cada ítem nuevo, en su propio ticket.</p>
+
+<!-- 15 -->
+<h2 id="s15"><span class="num">15</span>Términos a definir antes de construir</h2>
+<ul>
+  <li><strong>"En bench":</strong> ¿se deriva de <code>Bench_Snapshot__c</code>, del % de asignación o de ambas?</li>
+  <li><strong>Días en bench con parciales.</strong> Propuesta: "días equivalentes" = suma diaria del % libre (44 días al 50% = 22), junto con el % libre y la fecha desde la que tiene capacidad.</li>
+  <li><strong>"Disponible" vs "con reserva" vs "capacidad ofrecida":</strong> qué los separa y cómo se muestra cada uno.</li>
+  <li><strong>Tipo de proyecto:</strong> taxonomía compartida por RRs y holds, y su dueño.</li>
+  <li><strong>% del LLM:</strong> bandas y umbral de "buen match" (propuesta: 80/70).</li>
+  <li><strong>"Entra a bench":</strong> N = 14 días por defecto. <strong>"Termina pronto"</strong> (CU-06): propuesta, 14 días.</li>
+  <li><strong>Extensión probable:</strong> cuánto vale antes de pedir revisión.</li>
+  <li><strong>Frecuencia de sync</strong> y <strong>skill</strong> (dueño de la taxonomía, significado de 1–3).</li>
+  <li><strong>Headcount:</strong> quién cuenta (contractors y otros).</li>
+</ul>
+
+<!-- 16 -->
+<h2 id="s16"><span class="num">16</span>Preguntas abiertas y responsable</h2>
+<div class="table-wrap">
+<table class="mid">
+  <thead><tr><th>Pregunta</th><th>Responde</th></tr></thead>
+  <tbody>
+    <tr><td>¿Se aprueban la Connected App y el usuario de integración?</td><td>Admin SF</td></tr>
+    <tr><td>¿Existen los objetos y campos de la sección 4 (Notes, Role Description, % del RR)? ¿El sharing restringe por región? ¿Impide a empleados leer RRs y proyectos?</td><td>Admin SF</td></tr>
+    <tr><td>¿Cómo se vincula el RR con la <code>Opportunity</code>? ¿<code>Probability</code> es estándar o custom?</td><td>Admin SF</td></tr>
+    <tr><td>¿Dónde viven seniority, zona horaria, CV y tipo de proyecto? ¿<code>Reports_To__c</code> es correcto?</td><td>Admin SF</td></tr>
+    <tr><td>¿Qué lee el Resource Planner para la disponibilidad real?</td><td>Admin SF + Tomás</td></tr>
+    <tr><td>¿Qué reportes y pantallas exactos (~5) se usan y qué columnas importan?</td><td>Lucas lista, Tomás confirma</td></tr>
+    <tr><td>¿Qué significa cada columna de la planilla? ¿Se acepta la definición de días en bench?</td><td>Tomás</td></tr>
+    <tr><td>¿Quién marca una extensión y cuánto vale una "probable"?</td><td>Tomás</td></tr>
+    <tr><td>¿Entran CU-06 y CU-20 al MVP? ¿"Termina pronto" = 14 días?</td><td>Tomás + lead</td></tr>
+    <tr><td>¿El piloto incluye strategy/digital marketing y el soporte a otras líneas?</td><td>Tomás + lead de strategy</td></tr>
+    <tr><td>¿El Artifact de Vicky sirve como línea de base?</td><td>Vicky</td></tr>
+    <tr><td>¿Los ratings son autodeclarados o validados? ¿Cómo mejorar la cobertura de skills?</td><td>Recruiting</td></tr>
+    <tr><td>¿Qué placeholders existen? ¿Se aceptan las reglas de 9.5? ¿Quién es owner si no hay?</td><td>Recruiting</td></tr>
+    <tr><td>¿Se confirman 80/70, cooldowns 72 h / 24 h, tope de 5 y digest a las 9:00?</td><td>Recruiting</td></tr>
+    <tr><td>¿Un empleado puede ofrecer capacidad sin aprobación previa de su manager?</td><td>Recruiting + managers</td></tr>
+    <tr><td>¿Qué devolución recibe quien marcó interés y no quedó?</td><td>Chango y Nahuel + Recruiting</td></tr>
+    <tr><td>¿Ventas puede dejar un brief genérico en Salesforce?</td><td>Chango y Nahuel</td></tr>
+    <tr><td>¿Mes o trimestre? ¿Región a nivel país? ¿Rango de duración? ¿Empleados fuera del bench?</td><td>Chango y Nahuel + Recruiting</td></tr>
+    <tr><td>¿Pueden ir datos de PSA (incluido texto libre redactado) a un LLM externo? ¿Cubre el uso actual con reportes exportados?</td><td>Seguridad</td></tr>
+    <tr><td>¿Dónde se guarda la planilla exportada y por cuánto tiempo?</td><td>Seguridad + Tomás</td></tr>
+    <tr><td>¿Alcanza Google OAuth con 4 dominios? ¿Dónde se aloja?</td><td>Seguridad</td></tr>
+  </tbody>
+</table>
+</div>
+
+<!-- 17 -->
+<h2 id="s17"><span class="num">17</span>Riesgos</h2>
+<ul>
+  <li><strong>Connected App no aprobada:</strong> bloquea todo. Pedirla el día 1; plan B: exportaciones programadas de los reportes actuales.</li>
+  <li><strong>Envío de datos al LLM no aprobado:</strong> bloquea la prioridad 2. Pedirlo en paralelo.</li>
+  <li><strong>Sin designer todavía:</strong> la vista de bench (P1) es lo más visible. Mitigación: arrancar por sync, espejo y tablas de la app; el wireframe de la <a href="#s6">sección 6</a> sirve de brief para el designer; usar el design system de TELUS Digital como base.</li>
+  <li><strong>Campos de SF sin verificar o bench semanal desactualizado:</strong> verificar primero; cruzar con <code>pse__Assignment__c</code> en cada sync.</li>
+  <li><strong>Datos incompletos</strong> (skills, briefs, extensiones): baja la calidad del match. Marcar "dato faltante" en la evidencia.</li>
+  <li><strong>Texto libre con datos del cliente:</strong> redactar antes del LLM; confirmar que la aprobación lo cubre.</li>
+  <li><strong>Fuga del proyecto al empleado:</strong> controles de la <a href="#s12">sección 12</a> y sharing restrictivo. Frustración y salteo del proceso: <a href="#s12-4">12.4</a>.</li>
+  <li><strong><code>Reports_To__c</code> incorrecto:</strong> un manager equivocado vería el interés. Validación, override y snapshot (<a href="#s12-3">12.3</a>).</li>
+  <li><strong>Tormenta de eventos en la primera sync:</strong> modo baseline.</li>
+  <li><strong>Capacidad ofrecida confundida con bench:</strong> flag <code>source</code> y chequeo <code>stale</code>.</li>
+  <li><strong>Shortlist con poco recall:</strong> comparar semanalmente con una muestra sin filtrar.</li>
+  <li><strong>Cambio de modelo o prompt:</strong> mostrar versión y evidencia; repuntuar solo explícitamente.</li>
+  <li><strong>Placeholder mal clasificado o email ambiguo en la migración:</strong> confirmación humana y reporte de no coincidentes.</li>
+</ul>
+
+<!-- 18 -->
+<h2 id="s18"><span class="num">18</span>Próximos pasos</h2>
+<h3>Para arrancar</h3>
+<p>Chango y Nahuel ya aprobaron, incluida la dirección de Fase 2.</p>
+<ol class="steps">
+  <li>Crear el proyecto: iniciativa con Lucas como owner, tablero y documento de seguimiento.</li>
+  <li>Sumar un designer. El wireframe y la <a href="#s6">sección 6</a> (vista de bench) son su brief inicial.</li>
+  <li>Kickoff con Tomás, Chango y Nahuel: confirmar prioridades P1/P2, definiciones y cadencia quincenal (desde el viernes 13 de noviembre de 2026, contada como Discovery).</li>
+</ol>
+<h3>Acordados con staffing</h3>
+<ol class="steps" start="4">
+  <li>Conseguir acceso a la planilla de bench y a los reportes de Salesforce. Tomás puede exportar la planilla; es dato sensible (<a href="#s8-3">8.3</a>).</li>
+  <li>Lucas lista qué secciones y reportes de Salesforce necesita (Tomás mostró ~5 lugares) para unificar los datos.</li>
+  <li>Construir la tabla de bench (el "gancho") y después la parte de oportunidades. Primero la ven la gente de bench y los managers.</li>
+</ol>
+<h3>Del spike</h3>
+<ol class="steps" start="7">
+  <li>Pedir al admin lo de la <a href="#s5">sección 5</a> y Seguridad, la aprobación del LLM, el proveedor y el hosting.</li>
+  <li>Validar con Tomás el wireframe (<a href="#s6">6</a>), la política de avisos (<a href="#s10">10</a>), las definiciones (<a href="#s15">15</a>) y los placeholders (<a href="#s9-5">9.5</a>).</li>
+  <li>Con acceso: verificar los campos reales y medir la cobertura de skills en Argentina.</li>
+  <li>Estimar el MVP y construir en este orden:
+    <ul>
+      <li><span class="pill p1">MVP P1</span> sync + espejo → tablas de la app + migración → vista de bench con historial → extensiones e intereses → holds → frescura.</li>
+      <li><span class="pill p2">MVP P2</span> oportunidades y prioridad de RRs → requisitos → shortlist + scoring + validador + caché → matches en la vista.</li>
+      <li><strong>Resto:</strong> outbox + <code>diff_job</code> + dispatcher + digest.</li>
+      <li><span class="pill f2">Fase 2</span> aprobada por Chango y Nahuel: <code>role_posting</code> → salida empleado + gate → <code>/api/employee/*</code> + "me interesa" + "Tu contacto" + demanda de skills + aviso de bench.</li>
+      <li><span class="pill later">Later</span> <code>capacity_offer</code> (CU-16) y encuesta por rol (CU-23).</li>
+      <li><strong>Expansión:</strong> Brasil, US y el resto.</li>
+    </ul>
+  </li>
+</ol>
+
+</main>
+</div>
+
+<script>
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('.toc a'));
+  if (!('IntersectionObserver' in window) || !links.length) return;
+  var map = {};
+  links.forEach(function (a) { map[a.getAttribute('href').slice(1)] = a; });
+  var visible = {};
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
+    var heads = document.querySelectorAll('h2[id]');
+    var current = null;
+    for (var i = 0; i < heads.length; i++) {
+      if (heads[i].getBoundingClientRect().top < window.innerHeight * 0.35) current = heads[i].id;
+    }
+    if (!current) current = heads[0].id;
+    links.forEach(function (a) { a.classList.remove('active'); a.removeAttribute('aria-current'); });
+    if (map[current]) { map[current].classList.add('active'); map[current].setAttribute('aria-current', 'true'); }
+  }, { rootMargin: '0px 0px -60% 0px', threshold: [0, 1] });
+  document.querySelectorAll('h2[id]').forEach(function (h) { obs.observe(h); });
+})();
+</script>
+
+</body></html>

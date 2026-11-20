@@ -1,0 +1,618 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>C4 Talent Match</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=IBM+Plex+Sans:wght@400;600;700&amp;display=swap">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #18191c;
+    --fg: #eef2f6;
+    --muted: #b8c0ca;
+    --person-fill: #0f3d6e;
+    --person-stroke: #3b9be8;
+    --person-fg: #eef2f6;
+    --person-sub: #b9d6f2;
+    --sys-fill: #1f45b8;
+    --sys-stroke: #5b8cff;
+    --sys-fg: #ffffff;
+    --sys-sub: #d4dfff;
+    --ctr-fill: #23509e;
+    --ctr-stroke: #6aa2ff;
+    --ctr-fg: #ffffff;
+    --ctr-sub: #d6e4ff;
+    --ext-fill: #34445a;
+    --ext-stroke: #8a9bb0;
+    --ext-fg: #eef2f6;
+    --ext-sub: #c3ccd7;
+    --boundary: #4a4f57;
+    --boundary-fg: #8a93a0;
+    --line: #8a93a0;
+    --lbl-bg: #1f2125;
+    --lbl-border: #3a3d42;
+    --lbl-fg: #b8c0ca;
+    --pii: #d946ef;
+    --pii-fill: #6b1f7a;
+    --pii-fg: #eef2f6;
+    --pii-sub: #f0c8f7;
+    --amber: #f2a93b;
+    --panel: #1f2125;
+    --focus: #5b8cff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      color-scheme: light;
+      --bg: #f5f7fa;
+      --fg: #0d2340;
+      --muted: #3b4652;
+      --person-fill: #dcebfb;
+      --person-stroke: #2f7fd1;
+      --person-fg: #0d2340;
+      --person-sub: #2c4766;
+      --sys-fill: #2948b8;
+      --sys-stroke: #1f3a99;
+      --sys-fg: #ffffff;
+      --sys-sub: #e3e9ff;
+      --ctr-fill: #3a5fcf;
+      --ctr-stroke: #1f3a99;
+      --ctr-fg: #ffffff;
+      --ctr-sub: #e6ecff;
+      --ext-fill: #e8edf3;
+      --ext-stroke: #6b7c90;
+      --ext-fg: #1b2733;
+      --ext-sub: #3b4652;
+      --boundary: #9aa4b0;
+      --boundary-fg: #4f5a66;
+      --line: #6b7480;
+      --lbl-bg: #ffffff;
+      --lbl-border: #c9d0d8;
+      --lbl-fg: #3b4652;
+      --pii: #b5179e;
+      --pii-fill: #f7e1f4;
+      --pii-fg: #1b2733;
+      --pii-sub: #5a1d50;
+      --amber: #b26a00;
+      --panel: #ffffff;
+      --focus: #2948b8;
+    }
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
+    --bg: #f5f7fa;
+    --fg: #0d2340;
+    --muted: #3b4652;
+    --person-fill: #dcebfb;
+    --person-stroke: #2f7fd1;
+    --person-fg: #0d2340;
+    --person-sub: #2c4766;
+    --sys-fill: #2948b8;
+    --sys-stroke: #1f3a99;
+    --sys-fg: #ffffff;
+    --sys-sub: #e3e9ff;
+    --ctr-fill: #3a5fcf;
+    --ctr-stroke: #1f3a99;
+    --ctr-fg: #ffffff;
+    --ctr-sub: #e6ecff;
+    --ext-fill: #e8edf3;
+    --ext-stroke: #6b7c90;
+    --ext-fg: #1b2733;
+    --ext-sub: #3b4652;
+    --boundary: #9aa4b0;
+    --boundary-fg: #4f5a66;
+    --line: #6b7480;
+    --lbl-bg: #ffffff;
+    --lbl-border: #c9d0d8;
+    --lbl-fg: #3b4652;
+    --pii: #b5179e;
+    --pii-fill: #f7e1f4;
+    --pii-fg: #1b2733;
+    --pii-sub: #5a1d50;
+    --amber: #b26a00;
+    --panel: #ffffff;
+    --focus: #2948b8;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 32px 48px;
+    overflow-wrap: anywhere;
+  }
+  .eyebrow {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+  h1 { font-size: clamp(22px, 4vw, 32px); line-height: 1.2; margin: 0 0 8px; }
+  .lede { margin: 0 0 24px; color: var(--muted); max-width: 70ch; }
+  figure { margin: 0 0 24px; }
+  .scroller {
+    overflow-x: auto;
+    border: 1px solid var(--lbl-border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+  .scroller:focus-visible, a:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  svg.c4 {
+    display: block;
+    width: 100%;
+    min-width: 1100px;
+    height: auto;
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  }
+  .toc { margin: -12px 0 24px; font-size: 14px; color: var(--muted); }
+  .toc a { color: var(--focus); }
+  .level h2 { font-size: 18px; margin: 0 0 10px; }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+
+  /* SVG nodes */
+  .person { fill: var(--person-fill); stroke: var(--person-stroke); stroke-width: 1.5; }
+  .sys { fill: var(--sys-fill); stroke: var(--sys-stroke); stroke-width: 2; }
+  .ctr { fill: var(--ctr-fill); stroke: var(--ctr-stroke); stroke-width: 1.5; }
+  .cyl-body { stroke: none; }
+  .ext { fill: var(--ext-fill); stroke: var(--ext-stroke); stroke-width: 1.5; }
+  .ext-pii { fill: var(--pii-fill); stroke: var(--pii); stroke-width: 2; }
+  .boundary { fill: none; stroke: var(--boundary); stroke-width: 1; }
+  .glyph { fill: var(--person-fg); }
+  .t-title { font-size: 15px; font-weight: 700; }
+  .t-sys-title { font-size: 16px; font-weight: 700; }
+  .t-type { font-size: 12px; }
+  .t-desc { font-size: 13px; }
+  .person-t { fill: var(--person-fg); }
+  .person-s { fill: var(--person-sub); }
+  .sys-t { fill: var(--sys-fg); }
+  .sys-s { fill: var(--sys-sub); }
+  .ctr-t { fill: var(--ctr-fg); }
+  .ctr-s { fill: var(--ctr-sub); }
+  .ext-t { fill: var(--ext-fg); }
+  .ext-s { fill: var(--ext-sub); }
+  .pii-t { fill: var(--pii-fg); }
+  .pii-s { fill: var(--pii-sub); }
+  .b-title { font-size: 13px; font-weight: 600; fill: var(--boundary-fg); }
+
+  /* SVG edges */
+  .edge { fill: none; stroke: var(--line); stroke-width: 1.5; }
+  .edge-pii { fill: none; stroke: var(--pii); stroke-width: 2; }
+  .edge-amber { fill: none; stroke: var(--amber); stroke-width: 2; }
+  .dash { stroke-dasharray: 7 5; }
+  .head { fill: var(--line); }
+  .head-pii { fill: var(--pii); }
+  .head-amber { fill: var(--amber); }
+  .lbl { fill: var(--lbl-bg); stroke: var(--lbl-border); stroke-width: 1; }
+  .lbl-pii { fill: var(--lbl-bg); stroke: var(--pii); stroke-width: 1; }
+  .lbl-amber { fill: var(--lbl-bg); stroke: var(--amber); stroke-width: 1; }
+  .lbl-t { font-size: 12px; fill: var(--lbl-fg); }
+
+  /* Legend / compliance callout */
+  .callout {
+    background: var(--panel);
+    border: 1px solid var(--lbl-border);
+    border-left: 4px solid var(--pii);
+    border-radius: 6px;
+    padding: 16px 18px;
+    margin: 0 0 24px;
+  }
+  .callout h2, .notes h2 { font-size: 16px; margin: 0 0 10px; }
+  .callout ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .callout li { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; font-size: 14px; }
+  .sw { display: block; height: 0; margin-top: 10px; border-top-width: 3px; border-top-style: solid; }
+  .sw-pii { border-top-color: var(--pii); }
+  .sw-amber { border-top-color: var(--amber); }
+  .sw-dash { border-top-color: var(--line); border-top-style: dashed; }
+  .callout strong { font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  .notes ul { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+  .notes li + li { margin-top: 4px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">C4 · Niveles 1 y 2</p>
+    <h1>Talent Match Staffing Solution</h1>
+    <p class="lede">Quién usa la herramienta interna de staffing de Digital Agency, con qué sistemas externos intercambia datos y en qué piezas se divide.</p>
+    <nav class="toc" aria-label="Niveles del diagrama"><a href="#nivel-1">Nivel 1 · Contexto</a> · <a href="#nivel-2">Nivel 2 · Contenedores</a></nav>
+  </header>
+
+  <section id="nivel-1" class="level" aria-labelledby="h-nivel-1">
+  <h2 id="h-nivel-1">Nivel 1 · Contexto</h2>
+  <figure>
+    <div class="scroller" tabindex="0" aria-label="Diagrama desplazable horizontalmente">
+      <svg class="c4" viewBox="0 0 1600 900" role="img" aria-label="Diagrama de contexto C4: Talent Match Staffing Solution es usada por recruiters (que también administran la herramienta) y, en Fase 2, empleados en bench y managers directos; se integra con Google Workspace para SSO, importa una vez la planilla de bench, lee Salesforce PSA en solo lectura, usa la API de Claude con datos minimizados y en el futuro avisará por Mail o Slack. Los flujos con datos personales de empleados van en magenta.">
+        <defs>
+          <marker id="arrow" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="head" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+          <marker id="arrow-pii" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="head-pii" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+          <marker id="arrow-amber" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+            <path class="head-amber" d="M0,0 L10,5 L0,10 z"/>
+          </marker>
+        </defs>
+
+        <!-- Boundaries -->
+        <rect class="boundary" x="40" y="600" width="560" height="270" rx="6"/>
+        <text class="b-title" x="54" y="854">Identidad y origen de datos</text>
+        <rect class="boundary" x="640" y="600" width="340" height="270" rx="6"/>
+        <text class="b-title" x="654" y="854">Staffing (Salesforce)</text>
+        <rect class="boundary" x="1020" y="600" width="540" height="270" rx="6"/>
+        <text class="b-title" x="1034" y="854">IA y canales</text>
+
+        <!-- Edges (drawn before nodes) -->
+        <path class="edge" d="M290,150 V360 H540" marker-end="url(#arrow)"/>
+        <path class="edge-amber dash" d="M800,150 V330" marker-end="url(#arrow-amber)"/>
+        <path class="edge dash" d="M1060,355 H1410 V150" marker-end="url(#arrow)"/>
+        <path class="edge" d="M100,150 V650" marker-end="url(#arrow)"/>
+        <path class="edge" d="M540,410 H240 V650" marker-end="url(#arrow)"/>
+        <path class="edge-pii" d="M560,650 V450" marker-end="url(#arrow-pii)"/>
+        <path class="edge-pii" d="M810,450 V650" marker-end="url(#arrow-pii)"/>
+        <path class="edge-pii" d="M1060,435 H1160 V650" marker-end="url(#arrow-pii)"/>
+        <path class="edge dash" d="M1060,395 H1430 V650" marker-end="url(#arrow)"/>
+
+        <!-- Persons -->
+        <g>
+          <rect class="person" x="40" y="40" width="300" height="110" rx="8"/>
+          <circle class="glyph" cx="64" cy="61" r="4.5"/>
+          <path class="glyph" d="M56,74 a8,7 0 0 1 16,0 z"/>
+          <text class="t-title person-t" x="78" y="72">Recruiter / Staffing</text>
+          <text class="t-type person-s" x="58" y="92">(Persona)</text>
+          <text class="t-desc person-s" x="58" y="114">Dueño de la app: bench, reservas,</text>
+          <text class="t-desc person-s" x="58" y="132">matches, migración y roles</text>
+        </g>
+        <g>
+          <rect class="person" x="650" y="40" width="300" height="110" rx="8"/>
+          <circle class="glyph" cx="674" cy="61" r="4.5"/>
+          <path class="glyph" d="M666,74 a8,7 0 0 1 16,0 z"/>
+          <text class="t-title person-t" x="688" y="72">Empleado en bench</text>
+          <text class="t-type person-s" x="668" y="92">(Persona · Fase 2)</text>
+          <text class="t-desc person-s" x="668" y="114">Ve roles pedidos genéricos y su</text>
+          <text class="t-desc person-s" x="668" y="132">match de skills; marca interés</text>
+        </g>
+        <g>
+          <rect class="person" x="1260" y="40" width="300" height="110" rx="8"/>
+          <circle class="glyph" cx="1284" cy="61" r="4.5"/>
+          <path class="glyph" d="M1276,74 a8,7 0 0 1 16,0 z"/>
+          <text class="t-title person-t" x="1298" y="72">Manager directo</text>
+          <text class="t-type person-s" x="1278" y="92">(Persona · Fase 2)</text>
+          <text class="t-desc person-s" x="1278" y="114">Recibe el interés y las ofertas de</text>
+          <text class="t-desc person-s" x="1278" y="132">capacidad de su gente</text>
+        </g>
+
+        <!-- Central system -->
+        <g>
+          <rect class="sys" x="540" y="330" width="520" height="120" rx="8"/>
+          <text class="t-sys-title sys-t" x="562" y="362">Talent Match Staffing Solution</text>
+          <text class="t-type sys-s" x="562" y="383">(Sistema de software)</text>
+          <text class="t-desc sys-s" x="562" y="407">Bench editable, matching con LLM, reservas</text>
+          <text class="t-desc sys-s" x="562" y="425">y notificaciones sin ruido</text>
+        </g>
+
+        <!-- External systems -->
+        <g>
+          <rect class="ext" x="60" y="650" width="240" height="160" rx="8"/>
+          <text class="t-title ext-t" x="78" y="680">Google Workspace</text>
+          <text class="t-type ext-s" x="78" y="700">(Sistema externo)</text>
+          <text class="t-desc ext-s" x="78" y="726">SSO con OIDC;</text>
+          <text class="t-desc ext-s" x="78" y="744">4 dominios corporativos</text>
+        </g>
+        <g>
+          <rect class="ext-pii" x="340" y="650" width="240" height="160" rx="8"/>
+          <text class="t-title pii-t" x="358" y="680">Planilla de bench</text>
+          <text class="t-type pii-s" x="358" y="700">(Sistema externo · heredado)</text>
+          <text class="t-desc pii-s" x="358" y="726">Fuente actual; se migra una</text>
+          <text class="t-desc pii-s" x="358" y="744">vez y se congela</text>
+        </g>
+        <g>
+          <rect class="ext-pii" x="660" y="650" width="300" height="160" rx="8"/>
+          <text class="t-title pii-t" x="678" y="680">Salesforce PSA (Certinia)</text>
+          <text class="t-type pii-s" x="678" y="700">(Sistema externo)</text>
+          <text class="t-desc pii-s" x="678" y="726">Personas, skills, asignaciones,</text>
+          <text class="t-desc pii-s" x="678" y="744">Resource Requests, proyectos,</text>
+          <text class="t-desc pii-s" x="678" y="762">oportunidades y bench semanal</text>
+        </g>
+        <g>
+          <rect class="ext-pii" x="1040" y="650" width="240" height="160" rx="8"/>
+          <text class="t-title pii-t" x="1058" y="680">Anthropic Claude API</text>
+          <text class="t-type pii-s" x="1058" y="700">(Sistema externo)</text>
+          <text class="t-desc pii-s" x="1058" y="726">Haiku hace triage; Sonnet</text>
+          <text class="t-desc pii-s" x="1058" y="744">extrae requisitos y puntúa</text>
+        </g>
+        <g>
+          <rect class="ext dash" x="1320" y="650" width="220" height="160" rx="8"/>
+          <text class="t-title ext-t" x="1338" y="680">Mail / Slack</text>
+          <text class="t-type ext-s" x="1338" y="700">(Sistema externo · futuro)</text>
+          <text class="t-desc ext-s" x="1338" y="726">Canales de aviso; en el MVP</text>
+          <text class="t-desc ext-s" x="1338" y="744">solo in-app</text>
+        </g>
+
+        <!-- Edge labels -->
+        <g text-anchor="middle">
+          <rect class="lbl" x="165" y="215" width="250" height="40" rx="4"/>
+          <text class="lbl-t" x="290" y="231">Gestiona bench, reservas y matches;</text>
+          <text class="lbl-t" x="290" y="246">migra la planilla y roles (HTTPS)</text>
+
+          <rect class="lbl-amber" x="720" y="215" width="160" height="40" rx="4"/>
+          <text class="lbl-t" x="800" y="231">Ve roles genéricos y</text>
+          <text class="lbl-t" x="800" y="246">marca interés (HTTPS)</text>
+
+          <rect class="lbl" x="1340" y="215" width="140" height="40" rx="4"/>
+          <text class="lbl-t" x="1410" y="231">Notifica interés y</text>
+          <text class="lbl-t" x="1410" y="246">capacidad ofrecida</text>
+
+          <rect class="lbl" x="25" y="360" width="150" height="40" rx="4"/>
+          <text class="lbl-t" x="100" y="376">Todos los usuarios</text>
+          <text class="lbl-t" x="100" y="391">inician sesión (SSO)</text>
+
+          <rect class="lbl" x="165" y="505" width="150" height="40" rx="4"/>
+          <text class="lbl-t" x="240" y="521">Valida el ID token</text>
+          <text class="lbl-t" x="240" y="536">(OIDC, hd + dominio)</text>
+
+          <rect class="lbl-pii" x="495" y="505" width="130" height="40" rx="4"/>
+          <text class="lbl-t" x="560" y="521">Importación única</text>
+          <text class="lbl-t" x="560" y="536">(CSV)</text>
+
+          <rect class="lbl-pii" x="691" y="505" width="238" height="40" rx="4"/>
+          <text class="lbl-t" x="810" y="521">Lee datos de staffing (SOQL, solo</text>
+          <text class="lbl-t" x="810" y="536">lectura; sync nocturna y a pedido)</text>
+
+          <rect class="lbl-pii" x="1022" y="505" width="276" height="40" rx="4"/>
+          <text class="lbl-t" x="1160" y="521">Envía requisitos y perfiles minimizados;</text>
+          <text class="lbl-t" x="1160" y="536">recibe veredictos por requisito</text>
+
+          <rect class="lbl" x="1350" y="505" width="160" height="40" rx="4"/>
+          <text class="lbl-t" x="1430" y="521">Envía avisos agrupados</text>
+          <text class="lbl-t" x="1430" y="536">(futuro)</text>
+        </g>
+      </svg>
+    </div>
+    <figcaption>Tres tipos de usuarios usan Talent Match, que valida identidad con Google Workspace, importa la planilla una vez, lee Salesforce PSA, consulta la API de Claude y en el futuro avisará por Mail o Slack.</figcaption>
+  </figure>
+  </section>
+
+  <section id="nivel-2" class="level" aria-labelledby="h-nivel-2">
+    <h2 id="h-nivel-2">Nivel 2 · Contenedores</h2>
+    <figure>
+      <div class="scroller" tabindex="0" aria-label="Diagrama de contenedores desplazable horizontalmente">
+        <svg class="c4" viewBox="0 0 1780 1100" role="img" aria-label="Diagrama de contenedores C4: dentro de Talent Match Staffing Solution, los recruiters (y en Fase 2 empleados y managers) usan la Web UI, que llama a la API; la API valida el ID token con Google Workspace y lee y escribe la base de datos; el sync worker lee Salesforce PSA en solo lectura y escribe el espejo en la base; el matcher lee perfiles, envía datos minimizados a la API de Claude y escribe matches; el importador carga una vez la planilla de bench; el dispatcher de avisos lee el outbox y en el futuro enviará por Mail o Slack. No hay message broker: todo pasa por la base de datos. Los flujos con datos personales de empleados van en magenta.">
+          <defs>
+            <marker id="arrow2" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head" d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+            <marker id="arrow2-pii" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head-pii" d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+            <marker id="arrow2-amber" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto">
+              <path class="head-amber" d="M0,0 L10,5 L0,10 z"/>
+            </marker>
+          </defs>
+
+          <!-- System boundary -->
+          <rect class="boundary" x="300" y="180" width="1200" height="880" rx="6"/>
+          <text class="b-title" x="316" y="1044">Talent Match Staffing Solution [Sistema de software]</text>
+
+          <!-- Edges (drawn before nodes) -->
+          <path class="edge" d="M300,130 V160 H830 V220" marker-end="url(#arrow2)"/>
+            <path class="edge-amber dash" d="M900,130 V220" marker-end="url(#arrow2-amber)"/>
+          <path class="edge dash" d="M1500,130 V160 H970 V220" marker-end="url(#arrow2)"/>
+          <path class="edge" d="M900,340 V420" marker-end="url(#arrow2)"/>
+          <path class="edge" d="M750,440 H270" marker-end="url(#arrow2)"/>
+          <path class="edge" d="M900,540 V610" marker-end="url(#arrow2)"/>
+          <path class="edge-pii" d="M570,620 V580 H270" marker-end="url(#arrow2-pii)"/>
+          <path class="edge" d="M610,680 H750" marker-end="url(#arrow2)"/>
+          <path class="edge" d="M1190,680 H1050" marker-end="url(#arrow2)"/>
+          <path class="edge-pii" d="M1230,620 V580 H1530" marker-end="url(#arrow2-pii)"/>
+          <path class="edge-pii" d="M270,940 H470" marker-end="url(#arrow2-pii)"/>
+          <path class="edge" d="M750,940 H810 V767" marker-end="url(#arrow2)"/>
+          <path class="edge" d="M1050,940 H990 V767" marker-end="url(#arrow2)"/>
+          <path class="edge dash" d="M1330,940 H1530" marker-end="url(#arrow2)"/>
+
+          <!-- Persons -->
+          <g>
+            <rect class="person" x="160" y="30" width="280" height="100" rx="8"/>
+            <circle class="glyph" cx="184" cy="51" r="4.5"/>
+            <path class="glyph" d="M176,64 a8,7 0 0 1 16,0 z"/>
+            <text class="t-title person-t" x="198" y="62">Recruiter / Staffing</text>
+            <text class="t-type person-s" x="178" y="82">(Persona)</text>
+            <text class="t-desc person-s" x="178" y="106">Bench, reservas, matches y admin</text>
+          </g>
+          <g>
+            <rect class="person" x="760" y="30" width="280" height="100" rx="8"/>
+            <circle class="glyph" cx="784" cy="51" r="4.5"/>
+            <path class="glyph" d="M776,64 a8,7 0 0 1 16,0 z"/>
+            <text class="t-title person-t" x="798" y="62">Empleado en bench</text>
+            <text class="t-type person-s" x="778" y="82">(Persona · Fase 2)</text>
+            <text class="t-desc person-s" x="778" y="106">Roles genéricos y su match</text>
+          </g>
+          <g>
+            <rect class="person" x="1360" y="30" width="280" height="100" rx="8"/>
+            <circle class="glyph" cx="1384" cy="51" r="4.5"/>
+            <path class="glyph" d="M1376,64 a8,7 0 0 1 16,0 z"/>
+            <text class="t-title person-t" x="1398" y="62">Manager directo</text>
+            <text class="t-type person-s" x="1378" y="82">(Persona · Fase 2)</text>
+            <text class="t-desc person-s" x="1378" y="106">Interés y capacidad de su gente</text>
+          </g>
+
+          <!-- Containers -->
+          <g>
+            <rect class="ctr" x="750" y="220" width="300" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="766" y="250">Web UI</text>
+            <text class="t-type ctr-s" x="766" y="270">[Contenedor: Flask + HTML/JS]</text>
+            <text class="t-desc ctr-s" x="766" y="294">Vista de bench, reservas,</text>
+            <text class="t-desc ctr-s" x="766" y="312">bandeja y matches</text>
+          </g>
+          <g>
+            <rect class="ctr" x="750" y="420" width="300" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="766" y="450">API</text>
+            <text class="t-type ctr-s" x="766" y="470">[Contenedor: Flask]</text>
+            <text class="t-desc ctr-s" x="766" y="494">Rutas de recruiter y /api/employee/*</text>
+            <text class="t-desc ctr-s" x="766" y="512">(Fase 2); autorización por rol</text>
+          </g>
+          <g>
+            <rect class="ctr" x="330" y="620" width="280" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="346" y="650">Sync worker</text>
+            <text class="t-type ctr-s" x="346" y="670">[Contenedor: Python, job programado]</text>
+            <text class="t-desc ctr-s" x="346" y="694">Sync nocturna y a pedido;</text>
+            <text class="t-desc ctr-s" x="346" y="712">arma role_posting; diff_job</text>
+          </g>
+          <g>
+            <ellipse class="ctr" cx="900" cy="754" rx="150" ry="16"/>
+            <rect class="ctr cyl-body" x="750" y="626" width="300" height="128"/>
+            <path class="ctr" d="M750,626 V754 M1050,626 V754"/>
+            <ellipse class="ctr" cx="900" cy="626" rx="150" ry="16"/>
+            <text class="t-title ctr-t" x="766" y="666">Base de datos</text>
+            <text class="t-type ctr-s" x="766" y="686">[Contenedor: SQLite → Postgres]</text>
+            <text class="t-desc ctr-s" x="766" y="710">Espejo SF · tablas de la app ·</text>
+            <text class="t-desc ctr-s" x="766" y="728">matches · outbox</text>
+          </g>
+          <g>
+            <rect class="ctr" x="1190" y="620" width="280" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="1206" y="650">Matcher</text>
+            <text class="t-type ctr-s" x="1206" y="670">[Contenedor: Python worker]</text>
+            <text class="t-desc ctr-s" x="1206" y="694">Requisitos → shortlist → triage →</text>
+            <text class="t-desc ctr-s" x="1206" y="712">scoring → validador → caché</text>
+          </g>
+          <g>
+            <rect class="ctr" x="470" y="880" width="280" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="486" y="910">Importador de planilla</text>
+            <text class="t-type ctr-s" x="486" y="930">[Contenedor: Python CLI]</text>
+            <text class="t-desc ctr-s" x="486" y="954">Uso único, lo ejecuta recruiting</text>
+          </g>
+          <g>
+            <rect class="ctr" x="1050" y="880" width="280" height="120" rx="8"/>
+            <text class="t-title ctr-t" x="1066" y="910">Dispatcher de avisos</text>
+            <text class="t-type ctr-s" x="1066" y="930">[Contenedor: job cada 5 min + digest]</text>
+            <text class="t-desc ctr-s" x="1066" y="954">Dedupe, tope diario y</text>
+            <text class="t-desc ctr-s" x="1066" y="972">horario de silencio</text>
+          </g>
+
+          <!-- External systems -->
+          <g>
+            <rect class="ext" x="20" y="380" width="250" height="120" rx="8"/>
+            <text class="t-title ext-t" x="38" y="410">Google Workspace</text>
+            <text class="t-type ext-s" x="38" y="430">(Sistema externo)</text>
+            <text class="t-desc ext-s" x="38" y="454">SSO con OIDC</text>
+          </g>
+          <g>
+            <rect class="ext-pii" x="20" y="530" width="250" height="120" rx="8"/>
+            <text class="t-title pii-t" x="38" y="560">Salesforce PSA (Certinia)</text>
+            <text class="t-type pii-s" x="38" y="580">(Sistema externo)</text>
+            <text class="t-desc pii-s" x="38" y="604">Fuente de datos de staffing</text>
+          </g>
+          <g>
+            <rect class="ext-pii" x="20" y="880" width="250" height="120" rx="8"/>
+            <text class="t-title pii-t" x="38" y="910">Planilla de bench</text>
+            <text class="t-type pii-s" x="38" y="930">(Sistema externo · heredado)</text>
+            <text class="t-desc pii-s" x="38" y="954">Se migra una vez</text>
+          </g>
+          <g>
+            <rect class="ext-pii" x="1530" y="530" width="230" height="120" rx="8"/>
+            <text class="t-title pii-t" x="1548" y="560">Anthropic Claude API</text>
+            <text class="t-type pii-s" x="1548" y="580">(Sistema externo)</text>
+            <text class="t-desc pii-s" x="1548" y="604">Haiku y Sonnet</text>
+          </g>
+          <g>
+            <rect class="ext dash" x="1530" y="880" width="230" height="120" rx="8"/>
+            <text class="t-title ext-t" x="1548" y="910">Mail / Slack</text>
+            <text class="t-type ext-s" x="1548" y="930">(Sistema externo · futuro)</text>
+            <text class="t-desc ext-s" x="1548" y="954">Avisos fuera de la app</text>
+          </g>
+
+          <!-- Edge labels -->
+          <g text-anchor="middle">
+            <rect class="lbl" x="515" y="148" width="100" height="24" rx="4"/>
+            <text class="lbl-t" x="565" y="164">Usa (HTTPS)</text>
+
+            <rect class="lbl-amber" x="825" y="140" width="150" height="24" rx="4"/>
+            <text class="lbl-t" x="900" y="156">Usa (HTTPS) · Fase 2</text>
+
+            <rect class="lbl" x="1160" y="148" width="150" height="24" rx="4"/>
+            <text class="lbl-t" x="1235" y="164">Usa (HTTPS) · Fase 2</text>
+
+            <rect class="lbl" x="830" y="368" width="140" height="24" rx="4"/>
+            <text class="lbl-t" x="900" y="384">Llama (JSON/HTTPS)</text>
+
+            <rect class="lbl" x="433" y="428" width="184" height="24" rx="4"/>
+            <text class="lbl-t" x="525" y="444">Valida el ID token (OIDC)</text>
+
+            <rect class="lbl" x="788" y="555" width="224" height="40" rx="4"/>
+            <text class="lbl-t" x="900" y="571">Lee y escribe tablas de la app;</text>
+            <text class="lbl-t" x="900" y="586">encola refresh</text>
+
+            <rect class="lbl-pii" x="347" y="568" width="176" height="24" rx="4"/>
+            <text class="lbl-t" x="435" y="584">Lee (SOQL, solo lectura)</text>
+
+            <rect class="lbl" x="622" y="653" width="116" height="54" rx="4"/>
+            <text class="lbl-t" x="680" y="669">Escribe espejo,</text>
+            <text class="lbl-t" x="680" y="684">role_posting</text>
+            <text class="lbl-t" x="680" y="699">y eventos</text>
+
+            <rect class="lbl" x="1065" y="653" width="110" height="54" rx="4"/>
+            <text class="lbl-t" x="1120" y="669">Lee perfiles</text>
+            <text class="lbl-t" x="1120" y="684">y RRs; escribe</text>
+            <text class="lbl-t" x="1120" y="699">matches</text>
+
+            <rect class="lbl-pii" x="1257" y="568" width="216" height="24" rx="4"/>
+            <text class="lbl-t" x="1365" y="584">Datos minimizados → veredictos</text>
+
+            <rect class="lbl-pii" x="333" y="928" width="104" height="24" rx="4"/>
+            <text class="lbl-t" x="385" y="944">CSV (una vez)</text>
+
+            <rect class="lbl" x="748" y="800" width="124" height="40" rx="4"/>
+            <text class="lbl-t" x="810" y="816">Importa con</text>
+            <text class="lbl-t" x="810" y="831">source=migration</text>
+
+            <rect class="lbl" x="932" y="800" width="116" height="40" rx="4"/>
+            <text class="lbl-t" x="990" y="816">Lee outbox;</text>
+            <text class="lbl-t" x="990" y="831">escribe bandeja</text>
+
+            <rect class="lbl" x="1367" y="920" width="96" height="40" rx="4"/>
+            <text class="lbl-t" x="1415" y="936">Envía avisos</text>
+            <text class="lbl-t" x="1415" y="951">(futuro)</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Todos los contenedores se coordinan a través de una sola base de datos, y solo tres flujos cruzan el límite del sistema con datos personales de empleados (en magenta).</figcaption>
+    </figure>
+  </section>
+
+  <section class="callout" aria-labelledby="leyenda">
+    <h2 id="leyenda">Compliance y leyenda (ambos niveles)</h2>
+    <ul>
+      <li><span class="sw sw-pii" aria-hidden="true"></span><span><strong>MAGENTA</strong> — flujo o sistema con datos personales de empleados (requiere aprobación de Seguridad; al LLM solo van datos minimizados, sin nombres ni emails).</span></li>
+      <li><span class="sw sw-amber" aria-hidden="true"></span><span><strong>ÁMBAR</strong> — vista del empleado: solo roles genéricos, sin proyecto, cliente ni personas; contacto solo vía manager directo o recruiting.</span></li>
+      <li><span class="sw sw-dash" aria-hidden="true"></span><span><strong>PUNTEADO</strong> — Fase 2 o futuro.</span></li>
+    </ul>
+  </section>
+
+  <section class="notes" aria-labelledby="notas">
+    <h2 id="notas">Notas</h2>
+    <ul>
+      <li>Salesforce se lee solo en modo lectura; la app nunca escribe en PSA.</li>
+      <li>Los objetos y campos de Salesforce siguen sin verificar en el org (Connected App pendiente de aprobación).</li>
+      <li>Piloto: Argentina.</li>
+      <li>La DB tiene dueños separados: la sync escribe el espejo de Salesforce y role_posting; la UI escribe las tablas de la app; el matcher escribe los resultados.</li>
+      <li>El refresco a pedido y los avisos pasan por la DB (outbox y jobs); no hay message broker.</li>
+    </ul>
+  </section>
+</div>
+
+</body></html>
