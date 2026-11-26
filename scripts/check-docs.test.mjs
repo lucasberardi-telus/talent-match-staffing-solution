@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync, symlinkSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { checkDocs } from './check-docs.mjs';
@@ -135,4 +137,29 @@ test('stale Last reviewed fails', () => {
 test('Last reviewed exactly 90 days old passes', () => {
   const errors = run((f) => { f['docs/QUALITY_SCORE.md'] = '# Q\n\nLast reviewed: 2026-08-28\n'; });
   assert.deepEqual(errors, []);
+});
+
+test('broken link line number is right after a fenced code block', () => {
+  const errors = run((f) => { f['ARCHITECTURE.md'] = '# Arch\n\n```\na\nb\n```\n[gone](missing.md)\n'; });
+  assertOneError(errors, /ARCHITECTURE\.md:7:/, /missing\.md/);
+});
+
+test('malformed percent escape in a link is reported, not thrown', () => {
+  const errors = run((f) => { f['ARCHITECTURE.md'] += '\n[x](100%.md)\n'; });
+  assertOneError(errors, /ARCHITECTURE\.md:\d+:/, /malformed/, /100%\.md/);
+});
+
+test('CLI run through a symlinked path still checks and exits 1 on errors', () => {
+  const tmp = mkdtempSync(join(tmpdir(), 'check-docs-cli-'));
+  try {
+    mkdirSync(join(tmp, 'real', 'scripts'), { recursive: true });
+    copyFileSync(fileURLToPath(new URL('./check-docs.mjs', import.meta.url)), join(tmp, 'real', 'scripts', 'check-docs.mjs'));
+    symlinkSync(join(tmp, 'real'), join(tmp, 'link'));
+    mkdirSync(join(tmp, 'broken'));
+    const res = spawnSync(process.execPath, [join(tmp, 'link', 'scripts', 'check-docs.mjs'), join(tmp, 'broken')], { encoding: 'utf8' });
+    assert.equal(res.status, 1, `stdout: ${res.stdout}\nstderr: ${res.stderr}`);
+    assert.match(res.stderr, /AGENTS\.md: is missing/);
+  } finally {
+    rmSync(tmp, { recursive: true, force: true });
+  }
 });

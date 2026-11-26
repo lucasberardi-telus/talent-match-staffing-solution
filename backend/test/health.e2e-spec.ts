@@ -1,9 +1,13 @@
 import { INestApplication } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
 import { configureApp } from '../src/app.setup';
+
+// Pinned so the test does not depend on .env or the shell.
+const FRONTEND_URL = 'http://localhost:3000';
 
 describe('GET /health (e2e)', () => {
   let app: INestApplication<App>;
@@ -11,7 +15,10 @@ describe('GET /health (e2e)', () => {
   beforeEach(async () => {
     const moduleRef: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
-    }).compile();
+    })
+      .overrideProvider(ConfigService)
+      .useValue(new ConfigService({ PORT: 3001, FRONTEND_URL }))
+      .compile();
 
     app = moduleRef.createNestApplication();
     configureApp(app);
@@ -32,16 +39,14 @@ describe('GET /health (e2e)', () => {
   it('allows CORS from the frontend origin', () => {
     return request(app.getHttpServer())
       .get('/health')
-      .set('Origin', 'http://localhost:3000')
-      .expect('Access-Control-Allow-Origin', 'http://localhost:3000');
+      .set('Origin', FRONTEND_URL)
+      .expect('Access-Control-Allow-Origin', FRONTEND_URL);
   });
 
   it('does not echo back other origins', async () => {
     const res = await request(app.getHttpServer())
       .get('/health')
       .set('Origin', 'http://other.example.com');
-    expect(res.headers['access-control-allow-origin']).toBe(
-      'http://localhost:3000',
-    );
+    expect(res.headers['access-control-allow-origin']).toBe(FRONTEND_URL);
   });
 });

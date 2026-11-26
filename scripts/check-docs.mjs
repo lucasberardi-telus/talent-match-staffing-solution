@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Mechanical checks for the doc knowledge base. Zero dependencies.
 // Usage: node scripts/check-docs.mjs [rootDir]   (exit 1 on errors)
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -26,8 +26,11 @@ function walk(dir) {
 }
 
 // Remove fenced code blocks and inline code so example links are not checked.
+// Keeps the newlines of removed blocks so line numbers stay right.
 function stripCode(text) {
-  return text.replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, '').replace(/`[^`\n]*`/g, '');
+  return text
+    .replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, (block) => block.replace(/[^\n]/g, ''))
+    .replace(/`[^`\n]*`/g, '');
 }
 
 // Returns [{ target, line }] for every markdown link or image.
@@ -63,7 +66,14 @@ export function checkDocs(rootDir, { today = new Date() } = {}) {
   for (const src of sources) {
     for (const { target, line } of extractLinks(read(src))) {
       if (isExternal(target)) continue;
-      const pathPart = decodeURI(target.split('#')[0].split('?')[0]);
+      let pathPart;
+      try {
+        pathPart = decodeURI(target.split('#')[0].split('?')[0]);
+      } catch {
+        err(`${src}:${line}`, `malformed link "${target}" (bad % escape).`,
+          'write a literal "%" as "%25", or fix the escape.');
+        continue;
+      }
       if (!pathPart) continue;
       const abs = pathPart.startsWith('/') ? join(root, pathPart) : resolve(root, dirname(src), pathPart);
       if (!existsSync(abs)) {
@@ -173,7 +183,16 @@ function checkIndexStatusColumn(text, file, err) {
   }
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+// Run as CLI only when this file is the entry point. realpath so a symlinked path still matches.
+const isMain = () => {
+  try {
+    return Boolean(process.argv[1]) && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+};
+
+if (isMain()) {
   const root = process.argv[2] ?? resolve(dirname(fileURLToPath(import.meta.url)), '..');
   const { errors } = checkDocs(root);
   if (errors.length) {
