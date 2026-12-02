@@ -1,0 +1,33 @@
+name: drift-outdated-report
+# Building block: weekly report of outdated dependencies in each package.
+# Report only: it lists what is behind and passes. Dependabot opens the update PRs.
+# One job (a matrix over the packages), no trigger of its own. Called by drift.yml.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  outdated:
+    name: npm outdated (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [frontend, backend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-package
+        with:
+          package: ${{ matrix.package }}
+      # npm outdated exits 1 when anything is behind; that is the report, not a failure.
+      - name: npm outdated
+        working-directory: ${{ matrix.package }}
+        run: npm outdated || echo "The dependencies above are behind their latest version (report only)."

@@ -1,0 +1,52 @@
+name: release
+# Group facade for the release steps of the deployment tier. Called only by the
+# cd entry facade (cd.yml), after the full CI checks passed on the commit.
+# It calls building blocks and orders them; it contains no release logic.
+#
+# Live today: tag (tag + GitHub Release with generated notes).
+# Template, commented out below: acceptance (before tag), publish, deploy.
+# To wire one, uncomment its job (and, for acceptance, the `needs: acceptance`
+# line on tag) and make its placeholder block real. cd.yml never changes.
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit that passed CI and is being released.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  # acceptance:
+  #   # Real end-to-end tests against an ephemeral app in the runner, before any
+  #   # tag exists. Real once an end-to-end suite exists.
+  #   uses: ./.github/workflows/release-acceptance-tests.yml
+  #   with:
+  #     sha: ${{ inputs.sha }}
+
+  tag:
+    # needs: acceptance
+    uses: ./.github/workflows/release-tag.yml
+    permissions:
+      contents: write
+    with:
+      sha: ${{ inputs.sha }}
+
+  # publish:
+  #   # Publishes what a release ships. Real once the team decides what that is
+  #   # (for example Docker images); add the permissions the target needs.
+  #   needs: tag
+  #   uses: ./.github/workflows/release-publish.yml
+  #   with:
+  #     tag: ${{ needs.tag.outputs.tag }}
+
+  # deploy:
+  #   # Deploys the release to a host. Real once TMSS-16 provides an environment.
+  #   # It waits for publish; tag is listed too so its output can be read.
+  #   needs: [tag, publish]
+  #   uses: ./.github/workflows/release-deploy.yml
+  #   with:
+  #     tag: ${{ needs.tag.outputs.tag }}

@@ -9,7 +9,7 @@ import { configureApp } from '../src/app.setup';
 // Pinned so the test does not depend on .env or the shell.
 const FRONTEND_URL = 'http://localhost:3000';
 
-describe('GET /health (e2e)', () => {
+describe('GET /health (integration)', () => {
   let app: INestApplication<App>;
 
   beforeEach(async () => {

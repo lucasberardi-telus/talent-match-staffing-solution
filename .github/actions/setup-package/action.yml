@@ -1,0 +1,22 @@
+name: Set up one package
+description: >-
+  Install the Node version pinned in .nvmrc, with the npm cache keyed on one
+  package's lockfile, and run npm ci in that package.
+
+inputs:
+  package:
+    description: The package folder to set up, frontend or backend.
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+        cache-dependency-path: ${{ inputs.package }}/package-lock.json
+    - name: npm ci (${{ inputs.package }})
+      shell: bash
+      working-directory: ${{ inputs.package }}
+      run: npm ci

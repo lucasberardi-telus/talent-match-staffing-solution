@@ -1,0 +1,25 @@
+name: check-sast
+# Building block: static analysis (SAST) with Semgrep OSS: no login, no metrics.
+# The ruleset is chosen here and only here. Suppress a false positive inline
+# with `nosemgrep` and a reason.
+# One job, no trigger of its own. Called by the security (ci-security.yml) group facade.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: semgrep
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: semgrep scan
+        run: docker run --rm -v "$PWD":/src -w /src semgrep/semgrep:1.186.0 semgrep scan --config p/default --metrics=off --error

@@ -1,0 +1,27 @@
+name: check-backend-lint
+# Building block: lint the backend with ESLint.
+# One job, no trigger of its own. Called by the code-quality (ci-code-quality.yml) group facade.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: npm run lint (backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-package
+        with:
+          package: backend
+      - name: npm run lint
+        working-directory: backend
+        run: npm run lint

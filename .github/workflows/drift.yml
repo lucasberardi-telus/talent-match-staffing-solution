@@ -1,0 +1,20 @@
+name: drift
+# Entry facade for the scheduled drift tier: the only drift workflow with a real
+# trigger. Weekly, it runs the dependency audit and the outdated report in
+# parallel. There is no verdict job: drift never blocks merges or releases, and
+# a failure only marks this scheduled run.
+
+on:
+  schedule:
+    - cron: "0 9 * * 1" # Mondays 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-audit:
+    uses: ./.github/workflows/drift-dependency-audit.yml
+
+  outdated-report:
+    uses: ./.github/workflows/drift-outdated-report.yml

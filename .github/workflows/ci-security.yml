@@ -1,0 +1,20 @@
+name: security
+# Group facade: static analysis (SAST) and dependency audits (SCA) (stage 2).
+# Calls its building blocks in parallel. No check logic here: the group fails
+# when any of its blocks fails. Called only by the ci entry facade (ci.yml).
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check-sast:
+    uses: ./.github/workflows/check-sast.yml
+
+  check-frontend-dependency-audit:
+    uses: ./.github/workflows/check-frontend-dependency-audit.yml
+
+  check-backend-dependency-audit:
+    uses: ./.github/workflows/check-backend-dependency-audit.yml

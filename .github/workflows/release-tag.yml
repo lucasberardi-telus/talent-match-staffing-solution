@@ -1,0 +1,50 @@
+name: release-tag
+# Building block: tag a commit and publish its GitHub Release, with notes
+# generated from the merged pull requests (their titles carry the TMSS keys).
+# Version: v<YYYY.MM.DD>-<7-char sha>, from scripts/release-version.mjs.
+# One job, no trigger of its own. Called by the release group facade (cd-release.yml).
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit to tag and release.
+        required: true
+        type: string
+    outputs:
+      tag:
+        description: The tag created for the release.
+        value: ${{ jobs.tag.outputs.tag }}
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    name: gh release create
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - name: Compute the version
+        id: version
+        env:
+          SHA: ${{ inputs.sha }}
+        run: echo "tag=$(node scripts/release-version.mjs "$SHA")" >> "$GITHUB_OUTPUT"
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          SHA: ${{ inputs.sha }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: gh release create "$TAG" --target "$SHA" --generate-notes --title "$TAG"

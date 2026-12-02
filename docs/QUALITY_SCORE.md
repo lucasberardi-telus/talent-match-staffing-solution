@@ -1,10 +1,11 @@
 # Quality score
 
 Grade each area A–F. Update it when you change an area. Gaps go to [the debt tracker](exec-plans/tech-debt-tracker.md).
+The automated checks that guard these grades follow the team's [CI practice](process.md#ci).
 
 | Area | Grade | Gap |
 |---|---|---|
-| Backend scaffold | B | No CI; no layer checks yet |
+| Backend scaffold | B | No layer checks yet |
 | Frontend scaffold | B | Placeholder page only; ESLint 9 |
 | Docs | B | New; check script pending first run |
 | Salesforce sync | F | Not started; fields unverified |

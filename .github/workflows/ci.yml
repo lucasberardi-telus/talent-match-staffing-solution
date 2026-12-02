@@ -1,0 +1,68 @@
+name: ci
+# Entry facade for the pull-request tier: the only CI workflow with a real trigger.
+# It orders the five group facades and ends with one verdict, `CI passed`, the
+# single check branch protection requires. It contains no check logic.
+#
+#   stage 1 (parallel):  code-quality, repo-checks
+#   stage 2 (parallel, after both stage-1 groups succeed):  tests, builds, security
+#   verdict:  CI passed
+#
+# cd.yml also calls this workflow on every push to main.
+
+on:
+  pull_request:
+  workflow_call:
+
+# One run per PR; a new push cancels the superseded run. When cd.yml calls this
+# workflow, the group is per commit and nothing is cancelled, so a merge's
+# checks are never cut short by the next merge.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  code-quality:
+    uses: ./.github/workflows/ci-code-quality.yml
+
+  repo-checks:
+    uses: ./.github/workflows/ci-repo-checks.yml
+
+  tests:
+    needs: [code-quality, repo-checks]
+    uses: ./.github/workflows/ci-tests.yml
+
+  builds:
+    needs: [code-quality, repo-checks]
+    uses: ./.github/workflows/ci-builds.yml
+
+  security:
+    needs: [code-quality, repo-checks]
+    uses: ./.github/workflows/ci-security.yml
+
+  verdict:
+    name: CI passed
+    if: always()
+    needs: [code-quality, repo-checks, tests, builds, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      # Fails unless every group succeeded; failed, cancelled and skipped all count as red.
+      - name: Require every group to succeed
+        env:
+          CODE_QUALITY: ${{ needs.code-quality.result }}
+          REPO_CHECKS: ${{ needs.repo-checks.result }}
+          TESTS: ${{ needs.tests.result }}
+          BUILDS: ${{ needs.builds.result }}
+          SECURITY: ${{ needs.security.result }}
+        run: |
+          status=0
+          for pair in "code-quality=$CODE_QUALITY" "repo-checks=$REPO_CHECKS" "tests=$TESTS" "builds=$BUILDS" "security=$SECURITY"; do
+            echo "$pair"
+            [ "${pair#*=}" = success ] || status=1
+          done
+          if [ "$status" -ne 0 ]; then echo "CI failed: open the group above that is not 'success'."; fi
+          exit "$status"

@@ -1,0 +1,41 @@
+name: release-publish
+# Building block, PLACEHOLDER: publish what a release ships.
+# It is not wired into cd-release.yml yet (see the commented-out template there)
+# and fails on purpose when run by hand, so a green run is never mistaken for
+# the real step. It uses no repository variables or secrets.
+# What makes it real: the team decides what a release publishes
+# (docs/process.md, Releases); then this job builds and pushes it for the
+# given tag.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag to publish artifacts for.
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag to publish artifacts for.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: release-publish (placeholder)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Not defined yet
+        env:
+          INPUT: ${{ inputs.tag }}
+        run: |
+          echo "tag: $INPUT"
+          echo "Release artifacts aren't defined yet (for example Docker images)"
+          exit 1

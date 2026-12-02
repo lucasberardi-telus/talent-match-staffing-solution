@@ -18,3 +18,6 @@ changes and their migration. For a revert, identify the reverted commit.
 Commit one coherent change. Before committing, review `git diff --cached` and
 stage explicit paths. Never include secrets, exports or unrelated changes.
 AI assistants prepare messages but create commits only when authorized.
+
+Pull request titles use the same subject format; see the
+[PR conventions](pull-requests.md).

@@ -1,0 +1,23 @@
+name: repo-checks
+# Group facade: repository-wide checks: docs, script tests, workflow lint, secrets (stage 1).
+# Calls its building blocks in parallel. No check logic here: the group fails
+# when any of its blocks fails. Called only by the ci entry facade (ci.yml).
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check-docs:
+    uses: ./.github/workflows/check-docs.yml
+
+  check-scripts-tests:
+    uses: ./.github/workflows/check-scripts-tests.yml
+
+  check-workflows:
+    uses: ./.github/workflows/check-workflows.yml
+
+  check-secrets:
+    uses: ./.github/workflows/check-secrets.yml

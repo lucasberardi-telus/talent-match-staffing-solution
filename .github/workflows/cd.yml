@@ -1,0 +1,29 @@
+name: cd
+# Entry facade for the deployment tier: the only CD workflow with a real trigger.
+# On every push to main it re-runs the full CI entry facade on that commit and,
+# only if CI passed, calls the release group facade. No check or release logic here.
+
+on:
+  push:
+    branches: [main]
+
+# One run at a time, and a running release is never cancelled. GitHub keeps only
+# the newest waiting run, so commits merged in between share the next release.
+concurrency:
+  group: cd-main
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: checks
+    uses: ./.github/workflows/cd-release.yml
+    permissions:
+      contents: write
+    with:
+      sha: ${{ github.sha }}
