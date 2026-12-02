@@ -1,7 +1,24 @@
+# Secrets and env files (keep the examples)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local staffing data; use synthetic fixtures outside these directories
+/data/
+/exports/
+/imports/
+
 # Dependencies
 node_modules/
 .pnp
 .pnp.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
 
 # Next.js
 .next/
@@ -16,11 +33,6 @@ build/
 # Tests
 coverage/
 
-# Env files (keep the examples)
-.env
-.env.*
-!.env.example
-
 # Logs
 *.log
 npm-debug.log*
@@ -30,7 +42,6 @@ pnpm-debug.log*
 
 # OS / editor
 .DS_Store
-*.pem
 .idea/
 .vscode/*
 !.vscode/extensions.json
