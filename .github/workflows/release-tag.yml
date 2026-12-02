@@ -37,7 +37,6 @@ jobs:
           ref: ${{ inputs.sha }}
           # Full history and tags, to find the previous release tag.
           fetch-depth: 0
-          fetch-tags: true
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -60,10 +59,6 @@ jobs:
           fi
           # The newest release tag before this commit; none for the first release.
           previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$SHA^" 2> /dev/null || true)
-          if [ -n "$previous" ]; then
-            echo "Notes cover $previous..$TAG"
-            gh release create "$TAG" --target "$SHA" --generate-notes --notes-start-tag "$previous" --title "$TAG"
-          else
-            echo "No earlier release tag; notes cover the whole history up to $TAG"
-            gh release create "$TAG" --target "$SHA" --generate-notes --title "$TAG"
-          fi
+          echo "Notes start at: ${previous:-the beginning of history}"
+          gh release create "$TAG" --target "$SHA" --generate-notes \
+            ${previous:+--notes-start-tag "$previous"} --title "$TAG"
