@@ -1,7 +1,10 @@
 name: release-tag
 # Building block: tag a commit and publish its GitHub Release, with notes
 # generated from the merged pull requests (their titles carry the TMSS keys).
-# Version: v<YYYY.MM.DD>-<7-char sha>, from scripts/release-version.mjs.
+# Version: v<YYYY.MM.DD>-<7-char sha>, from scripts/release-version.mjs, using the
+# commit's own date. The notes start at the previous release tag in this commit's
+# history, so each release lists only its own pull requests. If the release
+# already exists (a rerun), the job leaves it alone and succeeds.
 # One job, no trigger of its own. Called by the release group facade (cd-release.yml).
 
 on:
@@ -32,6 +35,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.sha }}
+          # Full history and tags, to find the previous release tag.
+          fetch-depth: 0
+          fetch-tags: true
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -47,4 +53,17 @@ jobs:
           GH_REPO: ${{ github.repository }}
           SHA: ${{ inputs.sha }}
           TAG: ${{ steps.version.outputs.tag }}
-        run: gh release create "$TAG" --target "$SHA" --generate-notes --title "$TAG"
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists; leaving it as it is."
+            exit 0
+          fi
+          # The newest release tag before this commit; none for the first release.
+          previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$SHA^" 2> /dev/null || true)
+          if [ -n "$previous" ]; then
+            echo "Notes cover $previous..$TAG"
+            gh release create "$TAG" --target "$SHA" --generate-notes --notes-start-tag "$previous" --title "$TAG"
+          else
+            echo "No earlier release tag; notes cover the whole history up to $TAG"
+            gh release create "$TAG" --target "$SHA" --generate-notes --title "$TAG"
+          fi

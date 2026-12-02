@@ -187,18 +187,20 @@ on like this:
 Every merge to `main` that passes its checks is released, and no one chooses a
 version by hand. On each push to `main`, `cd.yml` runs the whole `ci` workflow
 on that commit. Only if it passes does it call `cd-release.yml`, whose `tag` job
-creates a tag and a GitHub Release of the same name. Runs on `main` go one at a
-time, and a running release is never cancelled. If several merges queue up
-behind it, GitHub keeps only the newest waiting run, so the commits in between
-get no release of their own; the next release's notes still list their pull
-requests.
+creates a tag and a GitHub Release of the same name. Each merge gets its own
+run: nothing waits behind another merge or replaces it, so every green merge is
+tagged and released, even when several land close together. Rerunning a run
+whose release already exists leaves that release alone.
 
-The version is `v<YYYY.MM.DD>-<short sha>`: the UTC date and the commit's first
-seven characters, for example `v2026.12.02-357bafc`. It sorts by date and is
-unique per commit, so two merges on one day get two releases. It comes from
-`scripts/release-version.mjs`. GitHub generates the release notes from the
-merged pull requests, whose titles carry the `TMSS-<n>` keys, so each release
-lists its work items.
+The version is `v<YYYY.MM.DD>-<short sha>`: the commit's committer date as a UTC
+day, and the commit's first seven characters, for example `v2026.12.02-357bafc`.
+It sorts by date and is unique per commit, so two merges on one day get two
+releases. Because the date comes from the commit, a rerun produces the same tag.
+It comes from `scripts/release-version.mjs`. GitHub generates the release notes
+from the merged pull requests since the previous release tag in the commit's
+history. Their titles carry the `TMSS-<n>` keys, so each release lists its work
+items. If two merges are tagged at almost the same moment, the later release can
+list the earlier one's pull request as well.
 
 Three later steps exist as placeholder building blocks. They don't run
 automatically, need no repository settings, and fail with a message when run by
@@ -213,7 +215,11 @@ hand from the Actions tab, so a green run is never mistaken for the real step:
 `cd-release.yml` already holds the wiring as a commented-out template: the
 `acceptance` job, a `needs: acceptance` line on `tag`, then `publish` and
 `deploy`. To wire a step, make its placeholder real and uncomment its lines in
-`cd-release.yml`; `cd.yml` doesn't change.
+`cd-release.yml`; `cd.yml` doesn't change. Once wired, publishing and deploying
+are the only queued steps. Each runs one at a time and is never cancelled
+mid-run, and a newer release replaces an older one that is still waiting, so
+production goes to the newest tested release rather than working through a
+backlog.
 
 ### Scheduled drift checks
 

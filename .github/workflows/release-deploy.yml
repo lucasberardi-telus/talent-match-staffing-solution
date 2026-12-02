@@ -28,8 +28,6 @@ jobs:
     name: release-deploy (placeholder)
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: read
     steps:
       - name: Not defined yet
         env:

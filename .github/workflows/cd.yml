@@ -7,11 +7,9 @@ on:
   push:
     branches: [main]
 
-# One run at a time, and a running release is never cancelled. GitHub keeps only
-# the newest waiting run, so commits merged in between share the next release.
-concurrency:
-  group: cd-main
-  cancel-in-progress: false
+# No run-level concurrency on purpose: every merge runs its own checks, tag and
+# release, and no run waits behind or replaces another, so no green merge goes
+# unreleased. Only deploying is queued, inside cd-release.yml.
 
 permissions:
   contents: read
