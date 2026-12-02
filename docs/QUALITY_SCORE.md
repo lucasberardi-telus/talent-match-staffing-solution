@@ -1,0 +1,16 @@
+# Quality score
+
+Grade each area A–F. Update it when you change an area. Gaps go to [the debt tracker](exec-plans/tech-debt-tracker.md).
+
+| Area | Grade | Gap |
+|---|---|---|
+| Backend scaffold | B | No CI; no layer checks yet |
+| Frontend scaffold | B | Placeholder page only; ESLint 9 |
+| Docs | B | New; check script pending first run |
+| Salesforce sync | F | Not started; fields unverified |
+| Bench view | F | Not started |
+| Matching | F | Not started; blocked by Security |
+| Auth and roles | F | Not started |
+| Tests | C | Health endpoint only |
+
+Last reviewed: 2026-11-26.

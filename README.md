@@ -1,8 +1,12 @@
 # Talent Match Staffing Solution
 
 Proposed internal staffing app that brings Salesforce information and staffing
-context together, with explainable employee recommendations for Resource
+context together. It shows which employees are on the bench (without a current
+assignment) and, later, gives explainable employee recommendations for Resource
 Requests (RRs). Recruiters make the staffing decisions.
+
+This repo holds a Next.js web app and a NestJS API. Both are scaffolding only:
+no database, Salesforce, auth or LLM code yet.
 
 ## Project documentation
 
@@ -25,6 +29,58 @@ to it rather than copying its contents.
 These exports remain unchanged as evidence. Their phase labels, numbers, roles,
 stack and model choices do not override current rules or approved decisions.
 The safety of the prototype's sample names still needs review before sharing.
+
+## Development setup
+
+### Folder layout
+
+```
+frontend/   Next.js app (App Router, TypeScript), runs on port 3000
+backend/    NestJS API (TypeScript, Jest), runs on port 3001
+```
+
+Two separate npm packages, no monorepo tooling. Run commands inside each folder.
+
+### Requirements
+
+- Node.js 20.19+ or 22.12+ (built with Node 24)
+- npm
+
+### Backend
+
+```bash
+cd backend
+cp .env.example .env    # PORT, FRONTEND_URL
+npm install
+npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
+npm run lint
+npm test                # unit tests
+npm run test:e2e        # e2e tests
+npm run build           # output in dist/
+```
+
+### Frontend
+
+```bash
+cd frontend
+cp .env.example .env.local    # NEXT_PUBLIC_API_URL
+npm install
+npm run dev                   # http://localhost:3000
+npm run lint
+npm run build
+```
+
+Start the backend first so the frontend can reach the API.
+
+### Docs check
+
+```bash
+node scripts/check-docs.mjs
+node --test 'scripts/*.test.mjs'   # the quotes matter on Node 24
+```
+
+No CI pipeline exists yet. Do not treat technology suggestions in the research
+as settled decisions beyond what is already scaffolded here.
 
 ## Contributing and AI assistance
 
@@ -59,14 +115,7 @@ domain terms, commit format, ADR structure and explicit decision-owner approval.
 No remote skill catalog or upstream agent configuration is enabled.
 
 This setup changes no models, providers, permissions, plugins, custom agents or
-global settings. Hooks and CI enforcement can be added when implementation tooling
-and the team workflow exist. See the official OpenCode
+global settings. Hooks and CI enforcement can be added once the team workflow is
+settled. See the official OpenCode
 [instructions](https://opencode.ai/docs/instructions/) and
 [skills](https://opencode.ai/docs/skills) documentation.
-
-## Development setup
-
-Implementation has not started. No application stack, dependency installation,
-test command or CI pipeline is established in this repository. Add verified
-setup and validation commands here when the first implementation lands; do not
-treat technology suggestions in the research as settled decisions.
