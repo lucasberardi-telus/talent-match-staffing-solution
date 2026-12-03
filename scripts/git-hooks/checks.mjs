@@ -42,8 +42,11 @@ export function checksForStaged(stagedPaths) {
 export function fullGate() {
   return [
     npmScript('frontend', 'lint'),
+    npmScript('frontend', 'typecheck'),
     npmScript('frontend', 'build'),
     npmScript('backend', 'lint'),
+    npmScript('backend', 'format:check'),
+    npmScript('backend', 'typecheck'),
     npmScript('backend', 'test'),
     npmScript('backend', 'test:integration'),
     npmScript('backend', 'build'),

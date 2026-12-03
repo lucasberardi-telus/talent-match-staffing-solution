@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { checksForStaged, fullGate, runChecks } from './git-hooks/checks.mjs';
-import { GITLEAKS_INSTALL_HINT, SECRETS_SCAN, preCommit } from './git-hooks/pre-commit.mjs';
+import { GITLEAKS_INSTALL_HINT, SECRETS_SCAN, STAGED_PATHS_ARGS, parseStagedPaths, preCommit } from './git-hooks/pre-commit.mjs';
 
 const ids = (checks) => checks.map((c) => `${c.pkg} ${c.name}`);
 
@@ -116,12 +116,24 @@ test('pre-commit does not scan when a package check already failed', () => {
 test('full gate matches the AGENTS.md gate', () => {
   assert.deepEqual(ids(fullGate()), [
     'frontend lint',
+    'frontend typecheck',
     'frontend build',
     'backend lint',
+    'backend format:check',
+    'backend typecheck',
     'backend test',
     'backend test:integration',
     'backend build',
     'docs docs check',
     'scripts scripts tests',
   ]);
+});
+
+test('staged paths with non-ASCII names keep their checks', () => {
+  assert.ok(STAGED_PATHS_ARGS.includes('-z'), 'git must print NUL-separated, unquoted paths');
+  const staged = parseStagedPaths('docs/guía.md\0backend/src/señal.ts\0');
+  assert.deepEqual(staged, ['docs/guía.md', 'backend/src/señal.ts']);
+  const names = ids(checksForStaged(staged));
+  assert.ok(names.includes('backend lint'));
+  assert.ok(names.includes('docs docs check'));
 });

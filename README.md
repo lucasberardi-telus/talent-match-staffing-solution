@@ -129,8 +129,8 @@ for pre-push so the commit stays under a minute. Without gitleaks installed, the
 hook fails and says how to install it.
 
 The **pre-push** hook runs the whole repository gate, whatever changed: frontend
-lint and build; backend lint, unit tests, integration tests and build; the docs
-check and its tests.
+lint, type check and build; backend lint, format check, type check, unit tests,
+integration tests and build; the docs check and its tests.
 
 To skip a hook for one operation, pass `--no-verify` to `git commit` or
 `git push`. CI runs the same checks again on the pull request. To turn the hooks

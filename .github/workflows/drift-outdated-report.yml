@@ -26,6 +26,12 @@ jobs:
         with:
           package: ${{ matrix.package }}
       # npm outdated exits 1 when anything is behind; that is the report, not a failure.
+      # npm also exits 1 on registry, auth and network errors, so a real error is told
+      # apart by the "npm error" lines it prints; those, or any status above 1, fail the job.
       - name: npm outdated
         working-directory: ${{ matrix.package }}
-        run: npm outdated || echo "The dependencies above are behind their latest version (report only)."
+        run: |
+          status=0
+          npm outdated 2> "$RUNNER_TEMP/npm-stderr.txt" || status=$?
+          cat "$RUNNER_TEMP/npm-stderr.txt" >&2
+          if [ "$status" -gt 1 ] || grep -q '^npm error' "$RUNNER_TEMP/npm-stderr.txt"; then exit "$status"; fi

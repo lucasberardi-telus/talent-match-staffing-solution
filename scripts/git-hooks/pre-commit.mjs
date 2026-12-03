@@ -21,10 +21,15 @@ export const GITLEAKS_INSTALL_HINT =
   'pre-commit: gitleaks is not installed, so the staged diff cannot be scanned for secrets.\n' +
   'Install it with `brew install gitleaks` (other systems: https://github.com/gitleaks/gitleaks#installing), then commit again.';
 
+// -z prints paths NUL-separated and unquoted, so names with non-ASCII characters
+// (docs/guía.md) match their checks instead of arriving as "docs/gu\303\255a.md".
+export const STAGED_PATHS_ARGS = ['diff', '--cached', '--name-only', '-z'];
+export const parseStagedPaths = (out) => out.split('\0').filter(Boolean);
+
 function stagedPaths(root) {
-  const r = spawnSync('git', ['diff', '--cached', '--name-only'], { cwd: root, encoding: 'utf8' });
+  const r = spawnSync('git', STAGED_PATHS_ARGS, { cwd: root, encoding: 'utf8' });
   if (r.status !== 0) throw new Error(`git diff --cached failed: ${r.stderr}`);
-  return r.stdout.split('\n').filter(Boolean);
+  return parseStagedPaths(r.stdout);
 }
 
 const hasGitleaks = () => !spawnSync('gitleaks', ['version'], { stdio: 'ignore' }).error;

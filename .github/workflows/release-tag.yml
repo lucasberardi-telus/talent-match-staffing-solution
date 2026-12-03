@@ -3,7 +3,8 @@ name: release-tag
 # generated from the merged pull requests (their titles carry the TMSS keys).
 # Version: v<YYYY.MM.DD>-<7-char sha>, from scripts/release-version.mjs, using the
 # commit's own date. The notes start at the previous release tag in this commit's
-# history, so each release lists only its own pull requests. If the release
+# history. If two merges are tagged at almost the same time and finish out of
+# order, a pull request can appear in two releases (see README "Releases"). If the release
 # already exists (a rerun), the job leaves it alone and succeeds.
 # One job, no trigger of its own. Called by the release group facade (cd-release.yml).
 
