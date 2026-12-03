@@ -248,6 +248,7 @@ Project skills live in `.agents/skills/<name>/SKILL.md`:
 - `tmss-writing`: review evidence, order the explanation and check readability.
 - `tmss-commit`: prepare or review a commit and its message.
 - `tmss-pr-description`: prepare a reviewer-focused PR description.
+- `tmss-create-pr`: check scope, data, docs and the gate, then commit, push and open a PR.
 - `tmss-adr`: draft or review an architecture decision record.
 
 Skills reference the canonical conventions instead of duplicating them. Their
@@ -255,7 +256,10 @@ project-prefixed names avoid collisions with generic user skills. OpenCode disco
 AGENTS.md and `.agents/skills` without project configuration and loads skills on
 demand. Request one by name, for example `@tmss-adr`, and check the client's skill
 list for availability. Other clients may require explicitly reading or loading
-the files; automatic discovery is not universal.
+the files; automatic discovery is not universal. Claude Code looks in
+`.claude/skills`, a symlink to `.agents/skills`, so both clients read the same
+files. On Windows, Git creates the symlink only with `core.symlinks` enabled;
+otherwise ask the assistant to read the `SKILL.md` file.
 
 The writing method is adapted from
 [fsodano/writing-skills](https://github.com/fsodano/writing-skills). It retains our
