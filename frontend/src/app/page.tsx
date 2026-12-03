@@ -1,7 +1,6 @@
+import { redirect } from "next/navigation";
+
+// No auth yet: the entry point is the sign-in screen.
 export default function Home() {
-  return (
-    <main>
-      <h1>Talent Match</h1>
-    </main>
-  );
+  redirect("/sign-in");
 }

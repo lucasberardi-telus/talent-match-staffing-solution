@@ -1,0 +1,108 @@
+/*
+ * Design tokens copied from the TELUS Digital Design System, as embedded in the
+ * "Talent Match · Flows and screens" design canvas (see docs/DESIGN.md).
+ * Gantt tokens and the TELUS font files are left out on purpose; the font stack
+ * falls back to Helvetica Neue / Arial until font licensing is confirmed.
+ * The TELUS --accent, --accent-strong and --accent-purple tokens are left out:
+ * shadcn/ui owns --accent. Use --td-forest, --td-telus-green, --td-telus-purple.
+ * Edit by re-copying from the source, not by hand. The one exception is the
+ * "Added by this app" block below.
+ */
+:root,
+[data-theme="light"] {
+  --td-telus-green: #66cc00;
+  --td-forest: #007f4a;
+  --td-forest-alt: #00804b;
+  --td-telus-purple: #4b286d;
+  --td-orchid: #a020fd;
+  --td-obsidian: #222220;
+  --td-slate: #595956;
+  --td-white: #ffffff;
+  --td-pearl: #fcfdfb;
+  --td-moonstone: #f2f3ed;
+  --td-juniper: #baf29e;
+  --td-verbena: #dfb2ff;
+  --td-galena: #b6b6b1;
+  --td-hawthorn: #eaffe0;
+  --td-iris: #f7ecff;
+  --td-marble: #dee0d9;
+  --td-border: #b6b6b6;
+  --td-border-soft: #dee0d9;
+  --td-rule: #babcb2;
+  /* Added by this app, not a TELUS palette name: the dark surface the canvas
+     uses as --bg-2 in [data-theme="dark"]. */
+  --td-dark-surface: #2c2e30;
+  --fg-1: #222220;
+  --fg-2: #595956;
+  --fg-3: rgba(0, 0, 0, 0.56);
+  --fg-inv: #ffffff;
+  --fg-link: #007f4a;
+  --fg-link-hover: #006038;
+  --bg-1: #fcfdfb;
+  --bg-2: #f2f3ed;
+  --bg-3: #ffffff;
+  --bg-inv: #222220;
+  --stroke-1: #dee0d9;
+  --stroke-2: #b6b6b1;
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --shadow-2: 0 6px 35.8px rgba(0, 0, 0, 0.08);
+  --shadow-3: 0 12px 48px rgba(0, 0, 0, 0.12);
+}
+
+[data-theme="dark"] {
+  --fg-1: #fcfdfb;
+  --fg-2: #b6b6b1;
+  --fg-3: rgba(255, 255, 255, 0.56);
+  --fg-inv: #222220;
+  --fg-link: #baf29e;
+  --fg-link-hover: #eaffe0;
+  --bg-1: #222220;
+  --bg-2: #2c2e30;
+  --bg-3: #000000;
+  --bg-inv: #fcfdfb;
+  --stroke-1: rgba(255, 255, 255, 0.12);
+  --stroke-2: rgba(255, 255, 255, 0.24);
+}
+
+:root {
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --s-10: 128px;
+  --r-xs: 2px;
+  --r-sm: 4px;
+  --r-md: 8px;
+  --r-lg: 14px;
+  --r-xl: 24px;
+  --r-pill: 999px;
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --font-body: "HN for TELUS SA", "Helvetica Neue", Arial, system-ui, sans-serif;
+  --font-display: "HN for TELUS SA Display", "HN for TELUS SA", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* Type scale. In a layer so Tailwind utilities can override it. */
+@layer components {
+  .display { font-family: var(--font-display); font-size: 120px; line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; }
+  .h1 { font-family: var(--font-display); font-size: 64px; line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; }
+  .h2 { font-family: var(--font-display); font-size: 56px; line-height: 1.05; font-weight: 400; letter-spacing: -0.02em; }
+  .h3 { font-family: var(--font-display); font-size: 40px; line-height: 1.1; font-weight: 400; letter-spacing: -0.02em; }
+  .h4 { font-family: var(--font-display); font-size: 28px; line-height: 1.2; font-weight: 500; letter-spacing: -0.02em; }
+  .h5 { font-family: var(--font-body); font-size: 24px; line-height: 1.2; font-weight: 700; letter-spacing: -0.02em; }
+  .h6 { font-family: var(--font-body); font-size: 20px; line-height: 1.25; font-weight: 700; letter-spacing: -0.02em; }
+  .lead { font-family: var(--font-body); font-size: 20px; line-height: 1.4; font-weight: 400; }
+  .body-lg { font-family: var(--font-body); font-size: 18px; line-height: 1.5; font-weight: 400; }
+  .body { font-family: var(--font-body); font-size: 16px; line-height: 1.5; font-weight: 400; letter-spacing: -0.02em; }
+  .body-sm { font-family: var(--font-body); font-size: 14px; line-height: 1.5; font-weight: 400; }
+  .caption { font-family: var(--font-body); font-size: 12px; line-height: 1.4; font-weight: 400; }
+  .body-xs { font-family: var(--font-body); font-size: 10px; line-height: 1.4; font-weight: 400; }
+  .overline { font-family: var(--font-body); font-size: 14px; line-height: 1.4; font-weight: 700; letter-spacing: 0.05em; }
+}

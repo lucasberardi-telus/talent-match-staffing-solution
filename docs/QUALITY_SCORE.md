@@ -6,7 +6,7 @@ The automated checks that guard these grades follow the team's [CI practice](pro
 | Area | Grade | Gap |
 |---|---|---|
 | Backend scaffold | B | No layer checks yet |
-| Frontend scaffold | B | Placeholder page only; ESLint 9 |
+| Frontend scaffold | B | Route skeleton, TELUS-themed shadcn/ui; placeholder pages only; no frontend tests; TELUS fonts pending licence |
 | Docs | B | New; check script pending first run |
 | Salesforce sync | F | Not started; fields unverified |
 | Bench view | F | Not started |
