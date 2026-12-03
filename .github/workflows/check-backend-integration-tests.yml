@@ -1,0 +1,25 @@
+name: check-backend-integration-tests
+# Building block: run the backend integration tests (the app booted in-process).
+# One job, no trigger of its own. Called by the tests (ci-tests.yml) group facade.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: npm run test:integration (backend)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-package
+        with:
+          package: backend
+      - name: npm run test:integration
+        working-directory: backend
+        run: npm run test:integration

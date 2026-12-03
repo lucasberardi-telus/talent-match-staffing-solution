@@ -1,0 +1,26 @@
+name: code-quality
+# Group facade: linters, type checks and format checks (stage 1).
+# Calls its building blocks in parallel. No check logic here: the group fails
+# when any of its blocks fails. Called only by the ci entry facade (ci.yml).
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check-frontend-lint:
+    uses: ./.github/workflows/check-frontend-lint.yml
+
+  check-frontend-typecheck:
+    uses: ./.github/workflows/check-frontend-typecheck.yml
+
+  check-backend-lint:
+    uses: ./.github/workflows/check-backend-lint.yml
+
+  check-backend-format:
+    uses: ./.github/workflows/check-backend-format.yml
+
+  check-backend-typecheck:
+    uses: ./.github/workflows/check-backend-typecheck.yml

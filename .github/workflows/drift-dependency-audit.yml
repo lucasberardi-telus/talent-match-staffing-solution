@@ -1,0 +1,30 @@
+name: drift-dependency-audit
+# Building block: weekly dependency audit of each package, all dependencies
+# included. Report only: a failure marks the scheduled run, never a PR or release.
+# One job (a matrix over the packages), no trigger of its own. Called by drift.yml.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: npm audit --audit-level=high (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [frontend, backend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-package
+        with:
+          package: ${{ matrix.package }}
+      - name: npm audit --audit-level=high
+        working-directory: ${{ matrix.package }}
+        run: npm audit --audit-level=high

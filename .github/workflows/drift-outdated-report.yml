@@ -1,0 +1,37 @@
+name: drift-outdated-report
+# Building block: weekly report of outdated dependencies in each package.
+# Report only: it lists what is behind and passes. Dependabot opens the update PRs.
+# One job (a matrix over the packages), no trigger of its own. Called by drift.yml.
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  outdated:
+    name: npm outdated (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [frontend, backend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-package
+        with:
+          package: ${{ matrix.package }}
+      # npm outdated exits 1 when anything is behind; that is the report, not a failure.
+      # npm also exits 1 on registry, auth and network errors, so a real error is told
+      # apart by the "npm error" lines it prints; those, or any status above 1, fail the job.
+      - name: npm outdated
+        working-directory: ${{ matrix.package }}
+        run: |
+          status=0
+          npm outdated 2> "$RUNNER_TEMP/npm-stderr.txt" || status=$?
+          cat "$RUNNER_TEMP/npm-stderr.txt" >&2
+          if [ "$status" -gt 1 ] || grep -q '^npm error' "$RUNNER_TEMP/npm-stderr.txt"; then exit "$status"; fi

@@ -1,0 +1,41 @@
+name: release-acceptance-tests
+# Building block, PLACEHOLDER: real end-to-end (acceptance) tests: user
+# journeys against an ephemeral copy of the app started in the runner, before
+# the tag and release.
+# It is not wired into cd-release.yml yet (see the commented-out template there)
+# and fails on purpose when run by hand, so a green run is never mistaken for
+# the real step. It uses no repository variables or secrets.
+# What makes it real: an end-to-end suite exists; then this job checks out the
+# sha, starts the frontend and backend in the runner (for example with docker
+# compose) and runs the suite against them.
+
+on:
+  workflow_call:
+    inputs:
+      sha:
+        description: The commit to test, before any tag exists.
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: The commit to test, before any tag exists.
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: release-acceptance-tests (placeholder)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Not defined yet
+        env:
+          INPUT: ${{ inputs.sha }}
+        run: |
+          echo "sha: $INPUT"
+          echo "No end-to-end suite yet: it will start the app in the runner and run user journeys against it"
+          exit 1

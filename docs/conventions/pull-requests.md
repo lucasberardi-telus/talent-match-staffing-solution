@@ -4,7 +4,8 @@ Write the description for a reviewer who has never seen the ticket. Explain
 why the change exists, where review matters and how its claims were checked.
 Use the [commit subject format](commits.md) for the title, especially when it
 becomes a squash commit: `TMSS-<ticket_number>: <description>`. Link the actual
-ticket and related PRs when available; never invent keys.
+ticket and related PRs when available; never invent keys. Dependabot's
+version-update PRs are the one exception: they keep their generated titles.
 
 Use the [repository template](../../.github/pull_request_template.md):
 

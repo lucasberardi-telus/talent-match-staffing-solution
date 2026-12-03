@@ -43,7 +43,8 @@ Two separate npm packages, no monorepo tooling. Run commands inside each folder.
 
 ### Requirements
 
-- Node.js 20.19+ or 22.12+ (built with Node 24)
+- Node.js 20.19+ or 22.12+. Node 24 is pinned in `.nvmrc`: `nvm use` reads it,
+  and CI uses the same file.
 - npm
 
 ### Backend
@@ -54,8 +55,10 @@ cp .env.example .env    # PORT, FRONTEND_URL
 npm install
 npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
 npm run lint
+npm run typecheck
+npm run format:check    # Prettier, without rewriting files (npm run format fixes)
 npm test                # unit tests
-npm run test:e2e        # e2e tests
+npm run test:integration  # API tests against the app booted in-process
 npm run build           # output in dist/
 ```
 
@@ -67,6 +70,7 @@ cp .env.example .env.local    # NEXT_PUBLIC_API_URL
 npm install
 npm run dev                   # http://localhost:3000
 npm run lint
+npm run typecheck             # generates Next.js route types, then runs tsc
 npm run build
 ```
 
@@ -79,8 +83,152 @@ node scripts/check-docs.mjs
 node --test 'scripts/*.test.mjs'   # the quotes matter on Node 24
 ```
 
-No CI pipeline exists yet. Do not treat technology suggestions in the research
-as settled decisions beyond what is already scaffolded here.
+Do not treat technology suggestions in the research as settled decisions beyond
+what is already scaffolded here.
+
+## Quality gates
+
+A change passes automated checks at five tiers on its way from a developer's
+machine to a release. Fast checks run first, so a mistake is caught where it is
+cheapest to fix. The tiers follow the team's recorded
+[CI practice](docs/process.md#ci).
+
+| Tier | When it runs | What it runs | Blocks |
+|---|---|---|---|
+| Pre-commit hook | every `git commit`, once enabled | type check, format check, lint and unit tests of the staged packages; secrets scan | the commit |
+| Pre-push hook | every `git push`, once enabled | the full repository gate from [AGENTS.md](AGENTS.md#layout-and-commands) | the push |
+| Pull request (CI) | every pull request | every check below, plus SAST, SCA and workflow lint | the merge, once branch protection is on |
+| Deployment (CD) | every push to `main` | CI again, then a tag and a GitHub Release | the release |
+| Drift | Mondays 09:00 UTC | dependency audit and outdated report | nothing |
+
+### Git hooks
+
+The hooks live in `.githooks/` and their logic in `scripts/git-hooks/`. They are
+off in a fresh clone. Enable them once per clone, and install
+[gitleaks](https://github.com/gitleaks/gitleaks) for the secrets scan:
+
+```bash
+git config core.hooksPath .githooks
+brew install gitleaks        # other systems: https://github.com/gitleaks/gitleaks#installing
+```
+
+The **pre-commit** hook looks at the staged paths and runs only what they need,
+stopping at the first failure and naming the check and package:
+
+| Staged paths | Checks |
+|---|---|
+| `backend/**` | `typecheck`, `format:check`, `lint`, `test` |
+| `frontend/**` | `typecheck`, `lint` (the frontend has no formatter yet) |
+| `scripts/**` | `node --test 'scripts/*.test.mjs'` |
+| any `*.md` | `node scripts/check-docs.mjs` |
+| always | `gitleaks git --pre-commit --staged --redact --verbose` |
+
+The checks run on the files in your working tree, not only on the staged
+version, and lint covers the whole package. Builds and integration tests wait
+for pre-push so the commit stays under a minute. Without gitleaks installed, the
+hook fails and says how to install it.
+
+The **pre-push** hook runs the whole repository gate, whatever changed: frontend
+lint, type check and build; backend lint, format check, type check, unit tests,
+integration tests and build; the docs check and its tests.
+
+To skip a hook for one operation, pass `--no-verify` to `git commit` or
+`git push`. CI runs the same checks again on the pull request. To turn the hooks
+off, run `git config --unset core.hooksPath`.
+
+### Pull request checks
+
+Every pull request runs one workflow, `ci`. Its workflows come in three layers,
+and the file name tells them apart:
+
+- **Entry facades** (`ci.yml`, `cd.yml`, `drift.yml`) are the only workflows
+  with real triggers. They decide what runs in parallel and what waits, and
+  `ci.yml` reports the verdict.
+- **Group facades** (`ci-*.yml`, `cd-release.yml`) each cover one concern and
+  only call building blocks.
+- **Building blocks** (`check-*`, `release-*`, `drift-*`) each hold exactly one
+  job that does one thing, so each check is its own status and fails on its own.
+
+The groups run in two stages. Stage 2 starts only after both stage-1 groups
+pass, so a static mistake stops the run before the slower jobs use Actions
+minutes.
+
+| Stage | Group | Building blocks (in parallel) |
+|---|---|---|
+| 1 | `code-quality` | `check-frontend-lint`, `check-frontend-typecheck`, `check-backend-lint`, `check-backend-format`, `check-backend-typecheck` |
+| 1 | `repo-checks` | `check-docs`, `check-scripts-tests`, `check-workflows` (actionlint), `check-secrets` (gitleaks) |
+| 2 | `tests` | `check-backend-unit-tests`, `check-backend-integration-tests` |
+| 2 | `builds` | `check-frontend-build`, `check-backend-build` |
+| 2 | `security` | `check-sast` (Semgrep), `check-frontend-dependency-audit`, `check-backend-dependency-audit` |
+
+The dependency audits fail on high or critical advisories in production
+dependencies and list lower ones in the log. Statuses nest by layer on the pull
+request, for example `ci / code-quality / check-backend-lint / …`, so a red group
+leads straight to the failing check. A new push to the same pull request cancels
+the run it supersedes. Every workflow uses the Node version in `.nvmrc`, through
+the shared setup action in `.github/actions/setup-package/`.
+
+The run ends with one status, **`ci / CI passed`**. It succeeds only when all
+five groups succeeded; a failed, cancelled or skipped group makes it fail. It is
+the one check to require before merging, so renaming a group or a block never
+breaks branch protection. Branch protection is not on yet. A repo admin turns it
+on like this:
+
+1. Let `ci` run once on any pull request, so GitHub knows the check's name.
+2. Open the repository's **Settings → Branches**, and add a branch protection
+   rule for `main` (or **Settings → Rules → Rulesets** for a ruleset targeting
+   `main`).
+3. Turn on **Require status checks to pass before merging**, search for
+   `CI passed` and add it.
+4. Save the rule.
+
+### Releases
+
+Every merge to `main` that passes its checks is released, and no one chooses a
+version by hand. On each push to `main`, `cd.yml` runs the whole `ci` workflow
+on that commit. Only if it passes does it call `cd-release.yml`, whose `tag` job
+creates a tag and a GitHub Release of the same name. Each merge gets its own
+run: nothing waits behind another merge or replaces it, so every green merge is
+tagged and released, even when several land close together. Rerunning a run
+whose release already exists leaves that release alone.
+
+The version is `v<YYYY.MM.DD>-<short sha>`: the commit's committer date as a UTC
+day, and the commit's first seven characters, for example `v2026.12.02-357bafc`.
+It sorts by date and is unique per commit, so two merges on one day get two
+releases. Because the date comes from the commit, a rerun produces the same tag.
+It comes from `scripts/release-version.mjs`. GitHub generates the release notes
+from the merged pull requests since the previous release tag in the commit's
+history. Their titles carry the `TMSS-<n>` keys, so each release lists its work
+items. If two merges are tagged at almost the same moment, the later release can
+list the earlier one's pull request as well.
+
+Three later steps exist as placeholder building blocks. They don't run
+automatically, need no repository settings, and fail with a message when run by
+hand from the Actions tab, so a green run is never mistaken for the real step:
+
+| Placeholder | Input | What makes it real |
+|---|---|---|
+| `release-acceptance-tests.yml` | commit sha | An end-to-end suite: user journeys run against a copy of the app started inside the runner. It runs **before** the tag, so nothing untested is released. |
+| `release-publish.yml` | release tag | A decision on what a release publishes, for example Docker images. |
+| `release-deploy.yml` | release tag | A host to deploy to (TMSS-16). |
+
+`cd-release.yml` already holds the wiring as a commented-out template: the
+`acceptance` job, a `needs: acceptance` line on `tag`, then `publish` and
+`deploy`. To wire a step, make its placeholder real and uncomment its lines in
+`cd-release.yml`; `cd.yml` doesn't change. Once wired, publishing and deploying
+are the only queued steps. Each runs one at a time and is never cancelled
+mid-run, and a newer release replaces an older one that is still waiting, so
+production goes to the newest tested release rather than working through a
+backlog.
+
+### Scheduled drift checks
+
+`drift.yml` runs on Mondays at 09:00 UTC, and by hand from the Actions tab. It
+audits all dependencies of each package, development ones included, and lists
+outdated dependencies. A failure marks only that scheduled run; it never blocks
+a pull request or a release. Dependabot (`.github/dependabot.yml`) opens weekly
+version-update pull requests for both packages and for the GitHub Actions used
+here, waiting seven days after a release before proposing it.
 
 ## Contributing and AI assistance
 
@@ -115,7 +263,7 @@ domain terms, commit format, ADR structure and explicit decision-owner approval.
 No remote skill catalog or upstream agent configuration is enabled.
 
 This setup changes no models, providers, permissions, plugins, custom agents or
-global settings. Hooks and CI enforcement can be added once the team workflow is
-settled. See the official OpenCode
+global settings. The git hooks and CI checks are described in
+[Quality gates](#quality-gates). See the official OpenCode
 [instructions](https://opencode.ai/docs/instructions/) and
 [skills](https://opencode.ai/docs/skills) documentation.

@@ -16,6 +16,8 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md) and the
 the commit, PR, ADR and writing conventions; keep them canonical rather than
 creating client-specific copies.
 
+Team process: see docs/process.md (sections per concern; recorded via chassis).
+
 When project skills are available, load `tmss-writing` before drafting or
 revising prose, and `tmss-commit`, `tmss-pr-description` or `tmss-adr` for the
 corresponding artifact. Otherwise read the matching convention linked from
@@ -23,7 +25,8 @@ CONTRIBUTING.
 
 Use English for repository documentation, code identifiers, commits and PRs;
 reply in the user's language. Preserve source quotations in their original
-language.
+language. Write plain, natural, precise prose with no filler in code, comments and
+docs, following [CONTRIBUTING](CONTRIBUTING.md#documentation-and-decisions).
 
 ## Where to look
 
@@ -47,20 +50,13 @@ language.
 
 ## Layout and commands
 
-- `frontend/` — Next.js (App Router) + TypeScript. Port 3000.
-- `backend/` — NestJS + TypeScript. Port 3001.
-- Two separate npm packages, no monorepo tooling. Run commands inside each folder.
+`frontend/` (Next.js App Router + TypeScript, port 3000) and `backend/` (NestJS +
+TypeScript, port 3001) are separate npm packages, no monorepo tooling.
 
-Commands:
-
-- frontend: `npm run dev`, `npm run lint`, `npm run build`
-- backend: `npm run start:dev`, `npm run lint`, `npm test`, `npm run test:e2e`,
-  `npm run build`, `npm run format`
-- docs: `node scripts/check-docs.mjs` (its tests:
-  `node --test 'scripts/*.test.mjs'`; the quotes matter on Node 24)
-
-Gate before any commit: frontend lint + build; backend lint, test, test:e2e,
-build; docs check. All must pass.
+Run commands inside each folder; the [README](README.md#development-setup) lists them.
+Gate before any commit: frontend lint, typecheck, build; backend lint, format:check, typecheck,
+test, test:integration, build; docs check and scripts tests. All must pass. The pre-push hook
+runs it ([hooks](README.md#git-hooks)).
 
 ## Sources and uncertainty
 
@@ -74,15 +70,11 @@ conflicts instead of silently choosing a business rule. Do not invent stack
 decisions, commands, Salesforce mappings, provider/model availability,
 approvals, budgets or measured benefits.
 
-## Domain language
-
-Use **employees** for the workforce and **Resource Requests (RRs)** for
-client-requested project positions. Reuse the glossary terms; do not alternate
-them with synonyms. Keep app-access roles, employee roles and assignment roles
-distinct.
-
 ## Hard rules
 
+- Use the glossary terms without synonyms: **employees** for the workforce,
+  **Resource Requests (RRs)** for client-requested project positions. Keep
+  app-access roles, employee roles and assignment roles distinct.
 - Salesforce is read-only. The app never writes to it.
 - No data field has two owners. Salesforce owns availability facts; the app
   owns workflow.
@@ -114,16 +106,10 @@ own the complete domain and privacy boundaries.
    backend logic. Small modules, one job each.
 5. Verify the changed behavior and affected boundaries. Report exact checks,
    results and limitations; never claim unrun tests passed.
-6. When a change makes a doc wrong, fix the doc in the same change. Link
+6. When a change makes a doc wrong, fix the doc in the same change, linking
    existing explanations rather than copying them.
 7. When a review or bug shows a rule is missing, add it to the right doc. If a
    tool can check it, add the check.
-
-## Writing
-
-Plain English in code, comments and docs: natural, precise prose with short
-sentences, the necessary context and no filler. The full standard lives in
-[CONTRIBUTING.md](CONTRIBUTING.md#documentation-and-decisions).
 
 ## Git and permissions
 

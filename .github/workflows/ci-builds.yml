@@ -1,0 +1,17 @@
+name: builds
+# Group facade: production builds (stage 2).
+# Calls its building blocks in parallel. No check logic here: the group fails
+# when any of its blocks fails. Called only by the ci entry facade (ci.yml).
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  check-frontend-build:
+    uses: ./.github/workflows/check-frontend-build.yml
+
+  check-backend-build:
+    uses: ./.github/workflows/check-backend-build.yml
