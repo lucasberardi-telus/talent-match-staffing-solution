@@ -43,8 +43,8 @@ Two separate npm packages, no monorepo tooling. Run commands inside each folder.
 
 ### Requirements
 
-- Node.js 20.19+ or 22.12+. Node 24 is pinned in `.nvmrc`: `nvm use` reads it,
-  and CI uses the same file.
+- Node.js 26, the current LTS. It is pinned in `.nvmrc`: `nvm use` reads it,
+  and CI uses the same file. `@types/node` follows the same major version.
 - npm
 
 ### Backend
@@ -80,7 +80,7 @@ Start the backend first so the frontend can reach the API.
 
 ```bash
 node scripts/check-docs.mjs
-node --test 'scripts/*.test.mjs'   # the quotes matter on Node 24
+node --test 'scripts/*.test.mjs'   # quoted so Node, not the shell, expands the glob
 ```
 
 Do not treat technology suggestions in the research as settled decisions beyond
