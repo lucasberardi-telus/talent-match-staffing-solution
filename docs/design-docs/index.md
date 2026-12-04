@@ -8,3 +8,4 @@ One file per decision. Add a row when you add a file. Status: `accepted`, `propo
 | [0001-stack.md](0001-stack.md) | accepted | yes (scaffold builds and tests pass) |
 | [0002-salesforce-read-only-mirror.md](0002-salesforce-read-only-mirror.md) | accepted | no (Connected App not approved) |
 | [0003-llm-matching.md](0003-llm-matching.md) | proposed | no (Security approval pending) |
+| [0004-ui-components-shadcn.md](0004-ui-components-shadcn.md) | accepted | yes (frontend builds with it) |

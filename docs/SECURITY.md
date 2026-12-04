@@ -4,6 +4,8 @@
 
 Google sign-in, limited to four company domains. A roles table in the API decides access. Roles are checked on the server, never only in the UI.
 
+Open: the frontend shows an email-and-password option and a register screen (UI only, see [DESIGN.md](DESIGN.md#screens)). Password accounts are not approved. Do not build auth behind them until Security decides.
+
 ## LLM
 
 - Off by default until Security approves the provider.

@@ -4,7 +4,7 @@ Top-level map. Details live in [docs/design-docs/index.md](docs/design-docs/inde
 
 ## Today (built)
 
-- `frontend/` — Next.js placeholder page.
+- `frontend/` — Next.js route skeleton with placeholder pages, shadcn/ui themed with TELUS tokens, and the top bar. See [docs/FRONTEND.md](docs/FRONTEND.md).
 - `backend/` — NestJS with a global config module and `GET /health`. CORS allows `FRONTEND_URL`.
 
 ## Target (planned, not built)
