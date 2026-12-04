@@ -20,8 +20,8 @@ Team process: see docs/process.md (sections per concern; recorded via chassis).
 
 When project skills are available, load `tmss-writing` before drafting or
 revising prose, and `tmss-commit`, `tmss-pr-description` or `tmss-adr` for the
-corresponding artifact. Otherwise read the matching convention linked from
-CONTRIBUTING.
+corresponding artifact, and `tmss-create-pr` to open a PR. Otherwise read the
+matching convention linked from CONTRIBUTING.
 
 Use English for repository documentation, code identifiers, commits and PRs;
 reply in the user's language. Preserve source quotations in their original
