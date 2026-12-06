@@ -74,6 +74,9 @@ npm run typecheck             # generates Next.js route types, then runs tsc
 npm run build
 ```
 
+Use `npm run typecheck`, not `npx tsc`: it explicitly selects TypeScript 7.
+Lint and the build's type check use TypeScript 6.
+
 Start the backend first so the frontend can reach the API.
 
 ### Docs check
