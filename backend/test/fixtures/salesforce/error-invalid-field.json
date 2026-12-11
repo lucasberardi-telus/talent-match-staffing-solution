@@ -1,0 +1,6 @@
+[
+  {
+    "message": "No such column 'Synthetic_Seniority__c' on entity 'Contact'.",
+    "errorCode": "INVALID_FIELD"
+  }
+]

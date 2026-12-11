@@ -6,6 +6,7 @@ Top-level map. Details live in [docs/design-docs/index.md](docs/design-docs/inde
 
 - `frontend/` — Next.js route skeleton with placeholder pages, shadcn/ui themed with TELUS tokens, and the top bar. See [docs/FRONTEND.md](docs/FRONTEND.md).
 - `backend/` — NestJS with a global config module and `GET /health`. CORS allows `FRONTEND_URL`.
+- `backend/src/salesforce/contracts/` — TypeScript types for the Salesforce REST responses the sync will read, keeping Salesforce's field names. Synthetic responses for tests live in `backend/test/fixtures/salesforce/`. Types only: nothing calls Salesforce yet. The fields and their nullability were checked against the full sandbox's metadata; see [docs/references/salesforce-psa.md](docs/references/salesforce-psa.md).
 
 ## Target (planned, not built)
 
@@ -36,6 +37,8 @@ Other systems: Google sign-in (four company domains), Anthropic Claude API for m
 | Derived | matcher only | requirement set, match result, LLM usage |
 
 Rule: Salesforce wins on availability facts; the app wins on workflow. Join by `sf_id`.
+
+In PSA an employee is a `Contact` record marked as a resource: Certinia's documentation says so, and in the full sandbox's metadata the `pse__Resource__c` lookups point to Contact. The app's integration user and production are not yet checked ([reference](docs/references/salesforce-psa.md)).
 
 ## Layering (backend)
 
