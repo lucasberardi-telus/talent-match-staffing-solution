@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: npm run lint (frontend)
+    name: pnpm run lint (frontend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,6 +20,6 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: frontend
-      - name: npm run lint
+      - name: pnpm run lint
         working-directory: frontend
-        run: npm run lint
+        run: pnpm run lint

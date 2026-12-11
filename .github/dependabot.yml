@@ -1,5 +1,6 @@
-# Weekly version-update PRs for both npm packages and for the GitHub Actions
-# used by the workflows and the composite action. Part of the drift tier.
+# Weekly version-update PRs for both packages and for the GitHub Actions used
+# by the workflows and the composite action. Part of the drift tier. The npm
+# ecosystem also covers pnpm packages: Dependabot reads and updates pnpm-lock.yaml.
 # The cooldown waits a week after a release before proposing it, so a
 # compromised or broken version has time to be caught upstream first.
 version: 2

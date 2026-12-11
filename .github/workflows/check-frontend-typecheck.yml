@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: npm run typecheck (frontend)
+    name: pnpm run typecheck (frontend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,6 +20,6 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: frontend
-      - name: npm run typecheck
+      - name: pnpm run typecheck
         working-directory: frontend
-        run: npm run typecheck
+        run: pnpm run typecheck

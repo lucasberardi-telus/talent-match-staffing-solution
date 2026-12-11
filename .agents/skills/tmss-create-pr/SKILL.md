@@ -37,7 +37,7 @@ a check or skip one to get the PR open.
    it. Check that no open product decision is presented as approved.
 5. **Gate.** Run the full gate listed in `AGENTS.md` (frontend, backend and
    docs, including the docs check tests), from each package folder. Before the
-   frontend build, make sure `npm run dev` is stopped
+   frontend build, make sure `pnpm run dev` is stopped
    (`docs/FRONTEND.md` explains why); if it is running, ask the user to stop it
    instead of skipping the build. Record each command and its result. A failure
    stops the PR, even when it predates the change: report it and ask.

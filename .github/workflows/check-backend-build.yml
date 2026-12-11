@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: npm run build (backend)
+    name: pnpm run build (backend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,6 +20,6 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: backend
-      - name: npm run build
+      - name: pnpm run build
         working-directory: backend
-        run: npm run build
+        run: pnpm run build

@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   audit:
-    name: npm audit --audit-level=high (${{ matrix.package }})
+    name: pnpm audit --audit-level high (${{ matrix.package }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -25,6 +25,6 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: ${{ matrix.package }}
-      - name: npm audit --audit-level=high
+      - name: pnpm audit --audit-level high
         working-directory: ${{ matrix.package }}
-        run: npm audit --audit-level=high
+        run: pnpm audit --audit-level high
