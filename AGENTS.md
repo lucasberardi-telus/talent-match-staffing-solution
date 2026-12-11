@@ -57,8 +57,8 @@ TypeScript, port 3001) are separate npm packages, no monorepo tooling.
 
 Run commands inside each folder; the [README](README.md#development-setup) lists them.
 Gate before any commit: frontend lint, typecheck, build; backend lint, format:check, typecheck,
-test, test:integration, build; docs check and scripts tests. All must pass. The pre-push hook
-runs it ([hooks](README.md#git-hooks)).
+test, test:integration (needs the local Postgres: `docker compose up -d`), build; docs check and
+scripts tests. All must pass. The pre-push hook runs it ([hooks](README.md#git-hooks)).
 
 ## Sources and uncertainty
 

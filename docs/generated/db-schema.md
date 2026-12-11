@@ -1,23 +1,27 @@
 # Database schema
 
-Generated from the migrated SQLite database. Do not edit by hand; see
-[README.md](README.md) for the command.
+Generated from the migrated Postgres database with `pg_dump`. Do not edit by
+hand; see [README.md](README.md) for the command.
 
 ```sql
-CREATE TABLE "sf_employee" (
-    "id" TEXT NOT NULL PRIMARY KEY,
-    "sf_id" TEXT NOT NULL,
-    "first_name" TEXT NOT NULL,
-    "last_name" TEXT NOT NULL,
-    "profile_desc" TEXT NOT NULL,
-    "role" TEXT NOT NULL,
-    "skills" JSONB NOT NULL,
-    "allocation" DECIMAL NOT NULL,
-    "billable" BOOLEAN NOT NULL,
-    "created_at" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" DATETIME NOT NULL,
-    CONSTRAINT "sf_employee_allocation_range" CHECK ("allocation" >= 0 AND "allocation" <= 100),
-    CONSTRAINT "sf_employee_skills_is_array" CHECK (json_valid("skills") AND json_type("skills") = 'array')
+CREATE TABLE public.sf_employee (
+    id uuid NOT NULL,
+    sf_id text NOT NULL,
+    first_name text NOT NULL,
+    last_name text NOT NULL,
+    profile_desc text NOT NULL,
+    role text NOT NULL,
+    skills text[] NOT NULL,
+    allocation numeric(5,2) NOT NULL,
+    billable boolean NOT NULL,
+    created_at timestamp(3) without time zone DEFAULT CURRENT_TIMESTAMP NOT NULL,
+    updated_at timestamp(3) without time zone NOT NULL,
+    CONSTRAINT sf_employee_allocation_range CHECK (((allocation >= (0)::numeric) AND (allocation <= (100)::numeric)))
 );
-CREATE UNIQUE INDEX "sf_employee_sf_id_key" ON "sf_employee"("sf_id");
+
+ALTER TABLE ONLY public.sf_employee
+    ADD CONSTRAINT sf_employee_pkey PRIMARY KEY (id);
+
+CREATE UNIQUE INDEX sf_employee_sf_id_key ON public.sf_employee USING btree (sf_id);
+
 ```

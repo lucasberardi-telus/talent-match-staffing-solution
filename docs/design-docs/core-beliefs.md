@@ -7,4 +7,4 @@
 5. **Privacy by design.** Personal data stays out of LLM calls and out of employee views.
 6. **Code decides, the LLM judges.** Code freezes requirements, filters, validates and caches. The LLM only produces the score.
 7. **Check by machine.** A rule that a tool can check gets a check. A rule only in prose goes stale.
-8. **Small, boring, replaceable.** Plain libraries, no message broker, SQLite until Postgres is needed.
+8. **Small, boring, replaceable.** Plain libraries, no message broker, one plain SQL database.

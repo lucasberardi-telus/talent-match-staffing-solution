@@ -10,7 +10,7 @@
 /exports/
 /imports/
 
-# Local SQLite databases
+# Stray local database files
 *.db
 *.db-journal
 *.db-wal
