@@ -1,0 +1,24 @@
+# Local Postgres for the backend. Synthetic credentials for local use only;
+# they match backend/.env.example. Start: docker compose up -d
+# Image pinned by digest: postgres 17.12 (alpine). Dependabot does not update
+# it; bump it by hand together with the CI service container in
+# .github/workflows/check-backend-integration-tests.yml.
+services:
+  postgres:
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tmss
+    ports:
+      - "5432:5432"
+    volumes:
+      - tmss-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d tmss"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  tmss-postgres:

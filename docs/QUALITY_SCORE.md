@@ -12,6 +12,6 @@ The automated checks that guard these grades follow the team's [CI practice](pro
 | Bench view | F | Not started |
 | Matching | F | Not started; blocked by Security |
 | Auth and roles | F | Not started |
-| Tests | C | Health endpoint only |
+| Tests | C | Health endpoint and the `sf_employee` migration only |
 
 Last reviewed: 2026-11-26.

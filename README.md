@@ -6,7 +6,8 @@ assignment) and, later, gives explainable employee recommendations for Resource
 Requests (RRs). Recruiters make the staffing decisions.
 
 This repo holds a Next.js web app and a NestJS API. Both are scaffolding only:
-no database, Salesforce, auth or LLM code yet.
+the database has one table and no code uses it; no Salesforce, auth or LLM
+code yet.
 
 ## Project documentation
 
@@ -35,14 +36,17 @@ The safety of the prototype's sample names still needs review before sharing.
 ### Folder layout
 
 ```
-frontend/   Next.js app (App Router, TypeScript), runs on port 3000
-backend/    NestJS API (TypeScript, Jest), runs on port 3001
+frontend/           Next.js app (App Router, TypeScript), runs on port 3000
+backend/            NestJS API (TypeScript, Jest), runs on port 3001
+docker-compose.yml  local Postgres for the backend, port 5432
 ```
 
 Two separate npm packages, no monorepo tooling. Run commands inside each folder.
 
 ### Requirements
 
+- Docker with Compose, for the local Postgres in `docker-compose.yml`. Any
+  other Postgres works too: point `DATABASE_URL` at it.
 - Node.js 26, the current LTS. It is pinned in `.nvmrc`: `nvm use` reads it,
   and CI uses the same file. `@types/node` follows the same major version.
 - npm
@@ -50,17 +54,22 @@ Two separate npm packages, no monorepo tooling. Run commands inside each folder.
 ### Backend
 
 ```bash
+docker compose up -d    # from the repository root: local Postgres on port 5432
 cd backend
-cp .env.example .env    # PORT, FRONTEND_URL
+cp .env.example .env    # PORT, FRONTEND_URL, DATABASE_URL
 npm install
+npm run db:migrate      # applies migrations to the local Postgres
 npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
 npm run lint
 npm run typecheck
 npm run format:check    # Prettier, without rewriting files (npm run format fixes)
 npm test                # unit tests
-npm run test:integration  # API tests against the app booted in-process
+npm run test:integration  # API tests in-process, and migration tests that need Postgres running
 npm run build           # output in dist/
 ```
+
+`docker compose down` stops Postgres and keeps its data; `docker compose down -v`
+also deletes the data volume.
 
 ### Frontend
 
@@ -133,7 +142,8 @@ hook fails and says how to install it.
 
 The **pre-push** hook runs the whole repository gate, whatever changed: frontend
 lint, type check and build; backend lint, format check, type check, unit tests,
-integration tests and build; the docs check and its tests.
+integration tests and build; the docs check and its tests. The integration
+tests need the local Postgres running (`docker compose up -d`).
 
 To skip a hook for one operation, pass `--no-verify` to `git commit` or
 `git push`. CI runs the same checks again on the pull request. To turn the hooks

@@ -1,5 +1,6 @@
 name: check-backend-integration-tests
-# Building block: run the backend integration tests (the app booted in-process).
+# Building block: run the backend integration tests (the app booted in-process,
+# and the database migrations against a throwaway Postgres service container).
 # One job, no trigger of its own. Called by the tests (ci-tests.yml) group facade.
 
 on:
@@ -13,6 +14,22 @@ jobs:
     name: npm run test:integration (backend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      # Same image as docker-compose.yml; bump both together.
+      # Synthetic credentials, only for this throwaway container.
+      postgres:
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: tmss
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d tmss"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -22,4 +39,6 @@ jobs:
           package: backend
       - name: npm run test:integration
         working-directory: backend
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/tmss
         run: npm run test:integration

@@ -4,7 +4,9 @@ Internal tool for the Digital Agency staffing team. It replaces the bench
 spreadsheet: it shows which employees are available and, later, scores how well
 they match open Resource Requests (RRs). Pilot: Argentina.
 
-Status: scaffolding only. No database, Salesforce, auth or LLM code yet.
+Status: scaffolding only. The database has one Salesforce mirror table and
+no code reads it yet ([0005](docs/design-docs/0005-database-access-prisma.md)).
+No Salesforce, auth or LLM code yet.
 
 This file is a map. Read the deeper doc only when your task needs it. If it is
 not in this repo, it does not exist for you: write it down here.
@@ -55,8 +57,8 @@ TypeScript, port 3001) are separate npm packages, no monorepo tooling.
 
 Run commands inside each folder; the [README](README.md#development-setup) lists them.
 Gate before any commit: frontend lint, typecheck, build; backend lint, format:check, typecheck,
-test, test:integration, build; docs check and scripts tests. All must pass. The pre-push hook
-runs it ([hooks](README.md#git-hooks)).
+test, test:integration (needs the local Postgres: `docker compose up -d`), build; docs check and
+scripts tests. All must pass. The pre-push hook runs it ([hooks](README.md#git-hooks)).
 
 ## Sources and uncertainty
 

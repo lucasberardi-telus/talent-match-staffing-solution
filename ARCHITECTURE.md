@@ -6,6 +6,7 @@ Top-level map. Details live in [docs/design-docs/index.md](docs/design-docs/inde
 
 - `frontend/` — Next.js route skeleton with placeholder pages, shadcn/ui themed with TELUS tokens, and the top bar. See [docs/FRONTEND.md](docs/FRONTEND.md).
 - `backend/` — NestJS with a global config module and `GET /health`. CORS allows `FRONTEND_URL`.
+- `backend/prisma/` — Postgres schema and migrations with one mirror table, `sf_employee`. No code reads or writes it yet. Local Postgres: `docker-compose.yml` at the repository root. See [0005](docs/design-docs/0005-database-access-prisma.md) and the [generated schema](docs/generated/db-schema.md).
 
 ## Target (planned, not built)
 
@@ -15,7 +16,7 @@ Scheduler / refresh button
    Sync worker  --(read-only SOQL)-->  Salesforce PSA (Certinia)
         |
         v
-   Database (SQLite now, Postgres later)
+   Database (Postgres)
      - SF mirror tables   (written only by sync)
      - App tables         (written only by the API/UI)
      - Match results      (written only by the matcher)
