@@ -140,8 +140,8 @@ describe('sf_employee migration (integration)', () => {
     } catch (error) {
       throw new Error(
         `Could not apply the migrations to Postgres at ${describeServer(server)}. ` +
-        'Is it running? Start it with `docker compose up -d` from the repository root.\n' +
-        (error as Error).message,
+          'Is it running? Start it with `docker compose up -d` from the repository root.\n' +
+          (error as Error).message,
         { cause: error },
       );
     }
