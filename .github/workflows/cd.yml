@@ -2,6 +2,8 @@ name: cd
 # Entry facade for the deployment tier: the only CD workflow with a real trigger.
 # On every push to main it re-runs the full CI entry facade on that commit and,
 # only if CI passed, calls the release group facade. No check or release logic here.
+# Its permissions are the most any release step may use: a called workflow can't
+# get more than this job grants (packages: write is for publishing images).
 
 on:
   push:
@@ -23,5 +25,6 @@ jobs:
     uses: ./.github/workflows/cd-release.yml
     permissions:
       contents: write
+      packages: write
     with:
       sha: ${{ github.sha }}

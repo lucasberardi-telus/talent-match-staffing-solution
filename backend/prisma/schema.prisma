@@ -2,6 +2,15 @@
 // docs/design-docs/0005-database-access-prisma.md and ARCHITECTURE.md "Data ownership".
 // The connection URL lives in prisma.config.ts (DATABASE_URL).
 
+// Typed client for the API. Generated into src/generated (git-ignored) by
+// `npm run db:generate`, which build, typecheck and tests run first.
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
 datasource db {
   provider = "postgresql"
 }

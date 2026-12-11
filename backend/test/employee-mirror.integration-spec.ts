@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parseEnv } from 'node:util';
 
 // Applies the real migrations to a throwaway schema on the Postgres server in
 // DATABASE_URL, then checks the table the sync worker will write. All rows are
@@ -13,10 +14,12 @@ const BACKEND = join(__dirname, '..');
 function serverUrl(): string {
   const envFile = join(BACKEND, '.env');
   if (!process.env.DATABASE_URL && existsSync(envFile)) {
-    process.loadEnvFile(envFile);
+    // Not process.loadEnvFile: it writes the real process env, and Jest gives
+    // each test file its own copy of process.env.
+    Object.assign(process.env, parseEnv(readFileSync(envFile, 'utf8')));
   }
   const url = process.env.DATABASE_URL;
-  if (!url?.startsWith('postgres')) {
+  if (!url?.startsWith('postgresql')) {
     throw new Error(
       'DATABASE_URL must be a postgresql:// URL. Copy backend/.env.example to backend/.env or set it in the environment.',
     );
@@ -137,8 +140,8 @@ describe('sf_employee migration (integration)', () => {
     } catch (error) {
       throw new Error(
         `Could not apply the migrations to Postgres at ${describeServer(server)}. ` +
-          'Is it running? Start it with `docker compose up -d` from the repository root.\n' +
-          (error as Error).message,
+        'Is it running? Start it with `docker compose up -d` from the repository root.\n' +
+        (error as Error).message,
         { cause: error },
       );
     }
