@@ -3,10 +3,12 @@ name: release
 # cd entry facade (cd.yml), after the full CI checks passed on the commit.
 # It calls building blocks and orders them; it contains no release logic.
 #
-# Live today: tag (tag + GitHub Release with generated notes).
-# Template, commented out below: acceptance (before tag), publish, deploy.
+# Live today: tag (tag + GitHub Release with generated notes), then publish
+# (frontend and backend images to GHCR).
+# Template, commented out below: acceptance (before tag), deploy.
 # To wire one, uncomment its job (and, for acceptance, the `needs: acceptance`
-# line on tag) and make its placeholder block real. cd.yml never changes.
+# line on tag) and make its placeholder block real. cd.yml changes only to
+# grant a permission a newly wired step needs (publish added packages: write).
 #
 # Every merge runs this facade on its own, so each one is tested, tagged and
 # released. Only publish and deploy are queued, each in its own concurrency
@@ -46,19 +48,22 @@ jobs:
     with:
       sha: ${{ inputs.sha }}
 
-  # publish:
-  #   # Publishes what a release ships. Real once the team decides what that is
-  #   # (for example Docker images); add the permissions the target needs.
-  #   needs: tag
-  #   concurrency:
-  #     group: cd-publish
-  #     cancel-in-progress: false
-  #   uses: ./.github/workflows/release-publish.yml
-  #   with:
-  #     tag: ${{ needs.tag.outputs.tag }}
+  publish:
+    # Publishes what a release ships: the two container images, to GHCR.
+    needs: tag
+    concurrency:
+      group: cd-publish
+      cancel-in-progress: false
+    uses: ./.github/workflows/release-publish.yml
+    permissions:
+      contents: read
+      packages: write
+    with:
+      tag: ${{ needs.tag.outputs.tag }}
 
   # deploy:
-  #   # Deploys the release to a host. Real once TMSS-16 provides an environment.
+  #   # Deploys the release to a host. Real once Security approves a host
+  #   # (with Postgres) for TMSS-16; it deploys the images publish pushed.
   #   # It waits for publish; tag is listed too so its output can be read.
   #   needs: [tag, publish]
   #   concurrency:

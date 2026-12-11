@@ -1,11 +1,12 @@
 name: release-publish
-# Building block, PLACEHOLDER: publish what a release ships.
-# It is not wired into cd-release.yml yet (see the commented-out template there)
-# and fails on purpose when run by hand, so a green run is never mistaken for
-# the real step. It uses no repository variables or secrets.
-# What makes it real: the team decides what a release publishes
-# (docs/process.md, Releases); then this job builds and pushes it for the
-# given tag.
+# Building block: publish what a release ships, the frontend and backend
+# container images, to GitHub Container Registry (docs/process.md, Releases).
+# For the given release tag it builds both images, scans both with Trivy, and
+# only if both scans pass pushes both, tagged with the release tag:
+#   ghcr.io/<owner>/<repo>/frontend:<tag> and .../backend:<tag>
+# One job, no trigger of its own besides a manual run for an existing tag.
+# Called by the release (cd-release.yml) group facade after the tag job.
+# Uses only GITHUB_TOKEN (packages: write); no repository variables or secrets.
 
 on:
   workflow_call:
@@ -23,17 +24,51 @@ on:
 
 permissions:
   contents: read
+  packages: write
 
 jobs:
   publish:
-    name: release-publish (placeholder)
+    name: release-publish
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 30
+    env:
+      TAG: ${{ inputs.tag }}
     steps:
-      - name: Not defined yet
-        env:
-          INPUT: ${{ inputs.tag }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
+
+      - name: Image names
         run: |
-          echo "tag: $INPUT"
-          echo "Release artifacts aren't defined yet (for example Docker images)"
-          exit 1
+          prefix="ghcr.io/${GITHUB_REPOSITORY,,}"
+          echo "FRONTEND_IMAGE=$prefix/frontend:$TAG" >> "$GITHUB_ENV"
+          echo "BACKEND_IMAGE=$prefix/backend:$TAG" >> "$GITHUB_ENV"
+
+      - name: Build
+        run: |
+          docker build -t "$FRONTEND_IMAGE" -f frontend/Containerfile frontend
+          docker build -t "$BACKEND_IMAGE" -f backend/Containerfile backend
+
+      # Image pinned by digest: trivy 0.77.0. Dependabot does not update it; bump by hand.
+      # Fails on a high or critical vulnerability that has a fix; accepted
+      # exceptions go in .trivyignore with a reason. Both scans run before any push.
+      - name: Scan
+        run: |
+          for image in "$FRONTEND_IMAGE" "$BACKEND_IMAGE"; do
+            docker save -o image.tar "$image"
+            docker run --rm -v "$PWD":/work -w /work \
+              aquasec/trivy@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36 \
+              image --input image.tar --severity HIGH,CRITICAL --ignore-unfixed \
+              --exit-code 1 --no-progress --ignorefile .trivyignore
+            rm image.tar
+          done
+
+      - name: Push
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$FRONTEND_IMAGE"
+          docker push "$BACKEND_IMAGE"
+          docker logout ghcr.io

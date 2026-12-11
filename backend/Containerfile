@@ -1,0 +1,40 @@
+# Backend image: NestJS API on Node 26 (.nvmrc). Builds with Docker or Podman.
+# Base pinned by multi-arch digest (node 26-slim); bump it by hand
+# (docs/exec-plans/tech-debt-tracker.md).
+ARG NODE_IMAGE=docker.io/library/node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+
+FROM ${NODE_IMAGE} AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+FROM deps AS build
+COPY . .
+RUN npm run build
+
+# One-shot step: applies migrations, then the development seed. Compose runs
+# it before the API; it keeps the dev dependencies the Prisma CLI needs.
+FROM build AS migrate
+USER node
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/seed/seed.js"]
+
+FROM ${NODE_IMAGE} AS runtime
+LABEL org.opencontainers.image.source="https://github.com/telus/talent-match-staffing-solution" \
+      org.opencontainers.image.description="TMSS backend API"
+ENV NODE_ENV=production PORT=3001
+WORKDIR /app
+COPY package.json package-lock.json ./
+# Security fixes for the base OS since the pinned digest, then drop the npm
+# bundled with Node: the app doesn't use it at runtime and it carries its own
+# vulnerable dependencies (release-publish scans with Trivy).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+# --omit=optional leaves out the Prisma CLI (and TypeScript), which npm would
+# add as optional peers of @prisma/client; the API needs only the client.
+# Migrations run in the `migrate` stage, which keeps them.
+RUN npm ci --omit=dev --omit=optional --ignore-scripts && npm cache clean --force \
+ && rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+COPY --from=build /app/dist ./dist
+USER node
+EXPOSE 3001
+CMD ["node", "dist/main"]

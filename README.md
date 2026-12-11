@@ -59,7 +59,8 @@ cd backend
 cp .env.example .env    # PORT, FRONTEND_URL, DATABASE_URL
 npm install
 npm run db:migrate      # applies migrations to the local Postgres
-npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
+npm run build && npm run db:seed   # fills sf_employee with invented employees (local only)
+npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}; /bench -> the seeded employees
 npm run lint
 npm run typecheck
 npm run format:check    # Prettier, without rewriting files (npm run format fixes)
@@ -71,11 +72,25 @@ npm run build           # output in dist/
 `docker compose down` stops Postgres and keeps its data; `docker compose down -v`
 also deletes the data volume.
 
+### Full stack in containers
+
+Runs Postgres, the migrations and development seed, the API and the frontend
+from their container images, the way a host runs them. Needs Docker or Podman.
+
+```bash
+docker compose --profile app up --build    # http://localhost:3000/bench
+docker compose --profile app down          # add -v to drop the database volume
+```
+
+With Podman, use `podman compose` instead. Plain `docker compose up -d` still
+starts only Postgres, for working on the apps with `npm run start:dev` and
+`npm run dev`.
+
 ### Frontend
 
 ```bash
 cd frontend
-cp .env.example .env.local    # NEXT_PUBLIC_API_URL
+cp .env.example .env.local    # NEXT_PUBLIC_API_URL, API_URL
 npm install
 npm run dev                   # http://localhost:3000
 npm run lint
@@ -215,20 +230,28 @@ history. Their titles carry the `TMSS-<n>` keys, so each release lists its work
 items. If two merges are tagged at almost the same moment, the later release can
 list the earlier one's pull request as well.
 
-Three later steps exist as placeholder building blocks. They don't run
+After the tag, `release-publish.yml` builds the `frontend` and `backend`
+container images for that tag, scans both with Trivy (a fixable high or critical
+vulnerability fails the run, and nothing is pushed), then pushes both to
+`ghcr.io/telus/talent-match-staffing-solution/{frontend,backend}:<tag>`. It
+needs no repository settings: `GITHUB_TOKEN` with `packages: write` is enough.
+Accepted exceptions go in `.trivyignore`, each with a reason. You can rerun it
+by hand from the Actions tab for an existing tag.
+
+Two later steps exist as placeholder building blocks. They don't run
 automatically, need no repository settings, and fail with a message when run by
 hand from the Actions tab, so a green run is never mistaken for the real step:
 
 | Placeholder | Input | What makes it real |
 |---|---|---|
 | `release-acceptance-tests.yml` | commit sha | An end-to-end suite: user journeys run against a copy of the app started inside the runner. It runs **before** the tag, so nothing untested is released. |
-| `release-publish.yml` | release tag | A decision on what a release publishes, for example Docker images. |
-| `release-deploy.yml` | release tag | A host to deploy to (TMSS-16). |
+| `release-deploy.yml` | release tag | A Security-approved host with Postgres, which runs the migrations and the images `release-publish.yml` pushed (TMSS-16). |
 
 `cd-release.yml` already holds the wiring as a commented-out template: the
-`acceptance` job, a `needs: acceptance` line on `tag`, then `publish` and
-`deploy`. To wire a step, make its placeholder real and uncomment its lines in
-`cd-release.yml`; `cd.yml` doesn't change. Once wired, publishing and deploying
+`acceptance` job, a `needs: acceptance` line on `tag`, and `deploy`. To wire a
+step, make its placeholder real and uncomment its lines in `cd-release.yml`;
+`cd.yml` changes only if the step needs a permission its `release` job doesn't
+grant yet. Once wired, publishing and deploying
 are the only queued steps. Each runs one at a time and is never cancelled
 mid-run, and a newer release replaces an older one that is still waiting, so
 production goes to the newest tested release rather than working through a
