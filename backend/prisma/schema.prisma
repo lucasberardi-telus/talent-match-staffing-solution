@@ -1,0 +1,34 @@
+// Database schema. Design and ownership rules:
+// docs/design-docs/0005-database-access-prisma.md and ARCHITECTURE.md "Data ownership".
+// The connection URL lives in prisma.config.ts (DATABASE_URL).
+
+datasource db {
+  // SQLite first, Postgres later: docs/design-docs/0001-stack.md.
+  provider = "sqlite"
+}
+
+// Salesforce mirror (sf_*): written only by the sync worker, never by the API.
+// The Salesforce source of every field is an unverified guess until the
+// Connected App is approved (docs/design-docs/0002-salesforce-read-only-mirror.md).
+// App-owned workflow fields (holds, comments, interests...) do not belong here.
+model Employee {
+  id          String   @id @default(uuid())
+  // Salesforce record id; other tables join on it.
+  sfId        String   @unique @map("sf_id")
+  firstName   String   @map("first_name")
+  lastName    String   @map("last_name")
+  profileDesc String   @map("profile_desc")
+  // Employee role, not an app-access role or an assignment role.
+  role        String
+  // JSON array of strings. SQLite has no list columns; the migration adds a
+  // CHECK that the value is an array of strings. Becomes String[] on Postgres.
+  skills      Json
+  // Percentage 0-100. Decimal, not Int, so a fractional Salesforce value is
+  // not rounded. The migration adds a CHECK for the range.
+  allocation  Decimal
+  billable    Boolean
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("sf_employee")
+}

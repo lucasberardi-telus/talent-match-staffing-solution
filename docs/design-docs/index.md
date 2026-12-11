@@ -9,3 +9,4 @@ One file per decision. Add a row when you add a file. Status: `accepted`, `propo
 | [0002-salesforce-read-only-mirror.md](0002-salesforce-read-only-mirror.md) | accepted | no (Connected App not approved) |
 | [0003-llm-matching.md](0003-llm-matching.md) | proposed | no (Security approval pending) |
 | [0004-ui-components-shadcn.md](0004-ui-components-shadcn.md) | accepted | yes (frontend builds with it) |
+| [0005-database-access-prisma.md](0005-database-access-prisma.md) | proposed | yes (migrations apply; integration tests pass) |

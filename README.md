@@ -6,7 +6,8 @@ assignment) and, later, gives explainable employee recommendations for Resource
 Requests (RRs). Recruiters make the staffing decisions.
 
 This repo holds a Next.js web app and a NestJS API. Both are scaffolding only:
-no database, Salesforce, auth or LLM code yet.
+the database has one table and no code uses it; no Salesforce, auth or LLM
+code yet.
 
 ## Project documentation
 
@@ -51,8 +52,9 @@ Two separate npm packages, no monorepo tooling. Run commands inside each folder.
 
 ```bash
 cd backend
-cp .env.example .env    # PORT, FRONTEND_URL
+cp .env.example .env    # PORT, FRONTEND_URL, DATABASE_URL
 npm install
+npm run db:migrate      # creates the SQLite file and applies migrations
 npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
 npm run lint
 npm run typecheck

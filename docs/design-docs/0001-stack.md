@@ -17,4 +17,4 @@ The team chose a basic, common stack. The spike docs proposed Flask; this decisi
 
 - Backend modules follow Nest conventions (module per feature).
 - The spike's Python parts (sync worker, matcher) are now TypeScript. Re-check any spike detail that assumed Python.
-- Database access library: not chosen yet. Decide in its own doc before the first table.
+- Database access library: proposed in [0005](0005-database-access-prisma.md) (Prisma).
