@@ -37,19 +37,22 @@ type Row = [
 ];
 
 function row(
-  overrides: Partial<
-    Record<'id' | 'sfId' | 'skills' | 'allocation', string | number>
-  > = {},
+  overrides: {
+    id?: string;
+    sfId?: string;
+    skills?: string;
+    allocation?: number;
+  } = {},
 ): Row {
   return [
-    String(overrides.id ?? '00000000-0000-4000-8000-000000000001'),
-    String(overrides.sfId ?? 'SYNTH-0001'),
+    overrides.id ?? '00000000-0000-4000-8000-000000000001',
+    overrides.sfId ?? 'SYNTH-0001',
     'Test',
     'Person',
     'Synthetic profile for tests.',
     'Developer',
-    String(overrides.skills ?? '["TypeScript","SQL"]'),
-    Number(overrides.allocation ?? 50),
+    overrides.skills ?? '["TypeScript","SQL"]',
+    overrides.allocation ?? 50,
     1,
     Date.now(),
   ];
