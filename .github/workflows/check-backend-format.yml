@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   check:
-    name: npm run format:check (backend)
+    name: pnpm run format:check (backend)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -20,6 +20,6 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: backend
-      - name: npm run format:check
+      - name: pnpm run format:check
         working-directory: backend
-        run: npm run format:check
+        run: pnpm run format:check

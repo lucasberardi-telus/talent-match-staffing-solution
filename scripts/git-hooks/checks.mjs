@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url';
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 // One check: a named command run in a folder of the repo. `pkg` names where it runs.
-const npmScript = (pkg, script) => ({
+const pnpmScript = (pkg, script) => ({
   name: script,
   pkg,
   cwd: pkg,
-  command: 'npm',
+  command: 'pnpm',
   args: ['run', script],
 });
 
@@ -20,8 +20,8 @@ const DOCS_CHECK = { name: 'docs check', pkg: 'docs', cwd: '.', command: 'node',
 const SCRIPTS_TESTS = { name: 'scripts tests', pkg: 'scripts', cwd: '.', command: 'node', args: ['--test', 'scripts/*.test.mjs'] };
 
 // Pre-commit: fast checks only. Builds and integration tests wait for pre-push.
-const BACKEND_FAST = ['typecheck', 'format:check', 'lint', 'test'].map((s) => npmScript('backend', s));
-const FRONTEND_FAST = ['typecheck', 'lint'].map((s) => npmScript('frontend', s));
+const BACKEND_FAST = ['typecheck', 'format:check', 'lint', 'test'].map((s) => pnpmScript('backend', s));
+const FRONTEND_FAST = ['typecheck', 'lint'].map((s) => pnpmScript('frontend', s));
 
 /**
  * The pre-commit checks for a set of staged paths, in run order.
@@ -41,15 +41,15 @@ export function checksForStaged(stagedPaths) {
 /** The repository gate from AGENTS.md, in run order. Pre-push runs all of it. */
 export function fullGate() {
   return [
-    npmScript('frontend', 'lint'),
-    npmScript('frontend', 'typecheck'),
-    npmScript('frontend', 'build'),
-    npmScript('backend', 'lint'),
-    npmScript('backend', 'format:check'),
-    npmScript('backend', 'typecheck'),
-    npmScript('backend', 'test'),
-    npmScript('backend', 'test:integration'),
-    npmScript('backend', 'build'),
+    pnpmScript('frontend', 'lint'),
+    pnpmScript('frontend', 'typecheck'),
+    pnpmScript('frontend', 'build'),
+    pnpmScript('backend', 'lint'),
+    pnpmScript('backend', 'format:check'),
+    pnpmScript('backend', 'typecheck'),
+    pnpmScript('backend', 'test'),
+    pnpmScript('backend', 'test:integration'),
+    pnpmScript('backend', 'build'),
     DOCS_CHECK,
     SCRIPTS_TESTS,
   ];
@@ -76,7 +76,7 @@ export function runChecks(checks, { hook, root = REPO_ROOT, run = runCommand, lo
   return { ok: true };
 }
 
-// npm is a .cmd file on Windows, which Node only spawns through a shell. The
+// pnpm is a .cmd file on Windows, which Node only spawns through a shell. The
 // command and arguments are the fixed strings above, never input from a user.
 export function runCommand(command, args, cwd) {
   // nosemgrep: javascript.lang.security.audit.spawn-shell-true.spawn-shell-true

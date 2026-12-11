@@ -39,42 +39,51 @@ frontend/   Next.js app (App Router, TypeScript), runs on port 3000
 backend/    NestJS API (TypeScript, Jest), runs on port 3001
 ```
 
-Two separate npm packages, no monorepo tooling. Run commands inside each folder.
+Two separate pnpm packages, each with its own `pnpm-lock.yaml`, no workspace or
+monorepo tooling. Run commands inside each folder.
 
 ### Requirements
 
 - Node.js 26, the current LTS. It is pinned in `.nvmrc`: `nvm use` reads it,
   and CI uses the same file. `@types/node` follows the same major version.
-- npm
+- pnpm, at the version pinned in each package's `packageManager` field. Run
+  `corepack enable` once and Corepack picks that version up. Node.js 25 and
+  later no longer bundle Corepack; install it with `npm install -g corepack` or
+  install the pinned pnpm version another way.
 
 ### Backend
 
 ```bash
 cd backend
 cp .env.example .env    # PORT, FRONTEND_URL
-npm install
-npm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
-npm run lint
-npm run typecheck
-npm run format:check    # Prettier, without rewriting files (npm run format fixes)
-npm test                # unit tests
-npm run test:integration  # API tests against the app booted in-process
-npm run build           # output in dist/
+pnpm install
+pnpm run start:dev       # http://localhost:3001/health -> {"status":"ok"}
+pnpm run lint
+pnpm run typecheck
+pnpm run format:check    # Prettier, without rewriting files (pnpm run format fixes)
+pnpm test                # unit tests
+pnpm run test:integration  # API tests against the app booted in-process
+pnpm run build           # output in dist/
 ```
+
+pnpm runs a dependency's install script only when the package allows it. The
+backend lists `@parcel/watcher`, a Jest dependency, under
+`pnpm.ignoredBuiltDependencies`: its script compiles from source only on request,
+and the prebuilt binary arrives as a normal dependency.
 
 ### Frontend
 
 ```bash
 cd frontend
 cp .env.example .env.local    # NEXT_PUBLIC_API_URL
-npm install
-npm run dev                   # http://localhost:3000
-npm run lint
-npm run typecheck             # generates Next.js route types, then runs tsc
-npm run build
+pnpm install
+pnpm run dev                   # http://localhost:3000
+pnpm run lint
+pnpm run typecheck             # generates Next.js route types, then runs tsc
+pnpm run build
 ```
 
-Use `npm run typecheck`, not `npx tsc`: it explicitly selects TypeScript 7.
+Use `pnpm run typecheck`, not `pnpm exec tsc`: it explicitly selects TypeScript 7.
 Lint and the build's type check use TypeScript 6.
 
 Start the backend first so the frontend can reach the API.

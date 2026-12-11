@@ -51,7 +51,7 @@ docs, following [CONTRIBUTING](CONTRIBUTING.md#documentation-and-decisions).
 ## Layout and commands
 
 `frontend/` (Next.js App Router + TypeScript, port 3000) and `backend/` (NestJS +
-TypeScript, port 3001) are separate npm packages, no monorepo tooling.
+TypeScript, port 3001) are separate pnpm packages, no workspace or monorepo tooling.
 
 Run commands inside each folder; the [README](README.md#development-setup) lists them.
 Gate before any commit: frontend lint, typecheck, build; backend lint, format:check, typecheck,

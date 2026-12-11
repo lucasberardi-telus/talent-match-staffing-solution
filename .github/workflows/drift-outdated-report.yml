@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   outdated:
-    name: npm outdated (${{ matrix.package }})
+    name: pnpm outdated (${{ matrix.package }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -25,13 +25,14 @@ jobs:
       - uses: ./.github/actions/setup-package
         with:
           package: ${{ matrix.package }}
-      # npm outdated exits 1 when anything is behind; that is the report, not a failure.
-      # npm also exits 1 on registry, auth and network errors, so a real error is told
-      # apart by the "npm error" lines it prints; those, or any status above 1, fail the job.
-      - name: npm outdated
+      # pnpm outdated exits 1 when anything is behind; that is the report, not a failure.
+      # pnpm also exits 1 on registry, auth and network errors and prints them to stdout,
+      # not stderr, so a real error is told apart by an "ERR_PNPM_" or "ERROR" marker;
+      # that, or any status above 1, fails the job.
+      - name: pnpm outdated
         working-directory: ${{ matrix.package }}
         run: |
           status=0
-          npm outdated 2> "$RUNNER_TEMP/npm-stderr.txt" || status=$?
-          cat "$RUNNER_TEMP/npm-stderr.txt" >&2
-          if [ "$status" -gt 1 ] || grep -q '^npm error' "$RUNNER_TEMP/npm-stderr.txt"; then exit "$status"; fi
+          pnpm outdated > "$RUNNER_TEMP/pnpm-outdated.txt" 2>&1 || status=$?
+          cat "$RUNNER_TEMP/pnpm-outdated.txt"
+          if [ "$status" -gt 1 ] || grep -qE 'ERR_PNPM_|ERROR' "$RUNNER_TEMP/pnpm-outdated.txt"; then exit "$status"; fi

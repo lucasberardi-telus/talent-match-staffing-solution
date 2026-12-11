@@ -61,12 +61,12 @@ test('a backend .md file runs both backend checks and the docs check', () => {
 });
 
 test('runChecks stops at the first failure and names the check and package', () => {
-  const { run, calls } = fakeRun(['npm run format:check']);
+  const { run, calls } = fakeRun(['pnpm run format:check']);
   const logs = [];
   const result = runChecks(checksForStaged(['backend/a.ts']), { hook: 'pre-commit', run, log: (m) => logs.push(m) });
   assert.equal(result.ok, false);
   assert.equal(result.failed.name, 'format:check');
-  assert.deepEqual(calls, ['npm run typecheck', 'npm run format:check']);
+  assert.deepEqual(calls, ['pnpm run typecheck', 'pnpm run format:check']);
   assert.match(logs.at(-1), /FAILED backend format:check/);
   assert.match(logs.at(-1), /--no-verify/);
 });
@@ -85,7 +85,7 @@ test('runChecks runs each check in its own folder', () => {
 test('pre-commit runs the secrets scan after the package checks', () => {
   const { run, calls } = fakeRun();
   assert.equal(preCommit({ staged: ['frontend/a.ts'], gitleaks: true, run, log: () => {} }), 0);
-  assert.deepEqual(calls, ['npm run typecheck', 'npm run lint', [SECRETS_SCAN.command, ...SECRETS_SCAN.args].join(' ')]);
+  assert.deepEqual(calls, ['pnpm run typecheck', 'pnpm run lint', [SECRETS_SCAN.command, ...SECRETS_SCAN.args].join(' ')]);
 });
 
 test('pre-commit on docs-only changes still scans for secrets', () => {
@@ -108,7 +108,7 @@ test('pre-commit fails with an install hint when gitleaks is missing', () => {
 });
 
 test('pre-commit does not scan when a package check already failed', () => {
-  const { run, calls } = fakeRun(['npm run lint']);
+  const { run, calls } = fakeRun(['pnpm run lint']);
   assert.equal(preCommit({ staged: ['frontend/a.ts'], gitleaks: true, run, log: () => {} }), 1);
   assert.ok(!calls.some((c) => c.startsWith('gitleaks')));
 });

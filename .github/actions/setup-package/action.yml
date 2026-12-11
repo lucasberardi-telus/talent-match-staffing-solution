@@ -1,7 +1,8 @@
 name: Set up one package
 description: >-
-  Install the Node version pinned in .nvmrc, with the npm cache keyed on one
-  package's lockfile, and run npm ci in that package.
+  Install the pnpm version pinned in the package's packageManager field and the
+  Node version pinned in .nvmrc, with the pnpm cache keyed on that package's
+  lockfile, and run pnpm install --frozen-lockfile in that package.
 
 inputs:
   package:
@@ -11,12 +12,16 @@ inputs:
 runs:
   using: composite
   steps:
+    # pnpm must be on the PATH before setup-node, which calls it to find the cache.
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        package_json_file: ${{ inputs.package }}/package.json
     - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
         node-version-file: .nvmrc
-        cache: npm
-        cache-dependency-path: ${{ inputs.package }}/package-lock.json
-    - name: npm ci (${{ inputs.package }})
+        cache: pnpm
+        cache-dependency-path: ${{ inputs.package }}/pnpm-lock.yaml
+    - name: pnpm install --frozen-lockfile (${{ inputs.package }})
       shell: bash
       working-directory: ${{ inputs.package }}
-      run: npm ci
+      run: pnpm install --frozen-lockfile
