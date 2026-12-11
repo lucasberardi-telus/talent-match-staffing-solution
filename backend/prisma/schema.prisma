@@ -21,7 +21,8 @@ model Employee {
   // Employee role, not an app-access role or an assignment role.
   role        String
   // JSON array of strings. SQLite has no list columns; the migration adds a
-  // CHECK that the value is an array of strings. Becomes String[] on Postgres.
+  // CHECK that the value is a JSON array. Element types are not checked, so the
+  // writer validates them. Becomes String[] on Postgres.
   skills      Json
   // Percentage 0-100. Decimal, not Int, so a fractional Salesforce value is
   // not rounded. The migration adds a CHECK for the range.

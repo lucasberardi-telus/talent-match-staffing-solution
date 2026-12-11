@@ -12,7 +12,7 @@ Status: proposed (2026-12-09, from Jira TMSS-14, which names Prisma; needs the t
 
 ## Why
 
-Prisma gives one schema file and plain SQL migrations that run the same on SQLite now and Postgres later. The ticket for the base data model chose it.
+Prisma gives one schema file and plain SQL migrations. The schema file carries over to Postgres, but the committed migrations are SQLite-specific: Postgres needs a new migration history and rewritten `CHECK`s. The ticket for the base data model chose it.
 
 ## Alternatives
 
@@ -22,6 +22,7 @@ Prisma gives one schema file and plain SQL migrations that run the same on SQLit
 ## Consequences
 
 - New dev dependency: `prisma` (the command-line tool). The runtime client (`@prisma/client` plus a SQLite driver adapter, which Prisma 7 needs) is not added yet; add it with the first code that reads or writes a table.
+- `prisma` and `@prisma/engines` run install scripts, and the second downloads engine binaries from `binaries.prisma.sh`, outside the lockfile's integrity check. This happens on every `npm ci`, CI included. Whether CI should cache or pin the engines is open.
 - SQLite has no list columns and no UUID type. `id` is text holding a UUID, and list fields such as skills are JSON arrays. Both change type when Postgres arrives.
 - SQLite forbids subqueries in `CHECK`, so a JSON array's element types are not checked in the database; the writer validates them.
 - [The generated schema](../generated/db-schema.md) must be regenerated after each migration.
