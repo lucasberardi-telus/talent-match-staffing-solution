@@ -10,8 +10,10 @@ open product or architecture decisions.
   exists, coordinate with the initiative lead.
 - Keep each PR focused on one outcome. Separate unrelated refactors and generated
   files where practical; explain necessary supporting changes.
-- New branches use `<type>/<short-kebab-case-description>`, optionally including
-  a real ticket key. Examples: `feat/bench-filters`, `docs/ai-conventions`.
+- New branches are named `TMSS-<ticket_number>` after their real TMSS ticket,
+  with no prefix or description, for example `TMSS-15`. Never invent a ticket
+  number; ask for it when it is unknown. Dependabot's generated branches are the
+  exception.
 - Use the PR's actual target branch; do not infer it from the current checkout
   or impose a new branching model. Do not rewrite shared history without agreement.
 - Use the [commit conventions](docs/conventions/commits.md) and the

@@ -18,4 +18,4 @@ Contact (person), `pse__Skill_Certification_Rating__c` (skills 1–3), `pse__Res
 
 ## Open
 
-Connected App approval, field check, sharing rules by region, Resource Request to Opportunity link. A Salesforce tool set is available in some agent sessions and can check real fields before approval.
+Connected App approval, field check, sharing rules by region, Resource Request to Opportunity link. On 2026-12-10 the objects above, except `Bench_Snapshot__c` and Opportunity, were found in the full sandbox through a staff login; the [PSA reference](../references/salesforce-psa.md) has the evidence. The integration user's access remains unchecked. A Salesforce tool set is available in some agent sessions and can check real fields before approval.

@@ -1,0 +1,98 @@
+{
+  "totalSize": 4,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "pse__Assignment__c",
+        "url": "/services/data/v68.0/sobjects/pse__Assignment__c/a0zSYN000000000001"
+      },
+      "Id": "a0zSYN000000000001",
+      "Name": "AS-SYN-0001",
+      "pse__Resource__c": "003SYN000000000001",
+      "pse__Project__c": "a1jSYN000000000002",
+      "pse__Project__r": {
+        "attributes": {
+          "type": "pse__Proj__c",
+          "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000002"
+        },
+        "Name": "Synthetic Project Two"
+      },
+      "pse__Status__c": "Scheduled",
+      "pse__Role__c": "Developer",
+      "pse__Start_Date__c": "2026-11-02",
+      "pse__End_Date__c": "2027-05-28",
+      "pse__Percent_Allocated__c": 100,
+      "pse__Resource_Request__c": "a1YSYN000000000004"
+    },
+    {
+      "attributes": {
+        "type": "pse__Assignment__c",
+        "url": "/services/data/v68.0/sobjects/pse__Assignment__c/a0zSYN000000000002"
+      },
+      "Id": "a0zSYN000000000002",
+      "Name": "AS-SYN-0002",
+      "pse__Resource__c": "003SYN000000000003",
+      "pse__Project__c": "a1jSYN000000000001",
+      "pse__Project__r": {
+        "attributes": {
+          "type": "pse__Proj__c",
+          "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000001"
+        },
+        "Name": "Synthetic Project One"
+      },
+      "pse__Status__c": "Closed",
+      "pse__Role__c": "Quality Assurance",
+      "pse__Start_Date__c": "2025-06-02",
+      "pse__End_Date__c": "2026-10-30",
+      "pse__Percent_Allocated__c": 100,
+      "pse__Resource_Request__c": null
+    },
+    {
+      "attributes": {
+        "type": "pse__Assignment__c",
+        "url": "/services/data/v68.0/sobjects/pse__Assignment__c/a0zSYN000000000003"
+      },
+      "Id": "a0zSYN000000000003",
+      "Name": "AS-SYN-0003",
+      "pse__Resource__c": "003SYN000000000002",
+      "pse__Project__c": "a1jSYN000000000003",
+      "pse__Project__r": {
+        "attributes": {
+          "type": "pse__Proj__c",
+          "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000003"
+        },
+        "Name": "Synthetic Internal Project"
+      },
+      "pse__Status__c": "Tentative",
+      "pse__Role__c": null,
+      "pse__Start_Date__c": null,
+      "pse__End_Date__c": null,
+      "pse__Percent_Allocated__c": null,
+      "pse__Resource_Request__c": null
+    },
+    {
+      "attributes": {
+        "type": "pse__Assignment__c",
+        "url": "/services/data/v68.0/sobjects/pse__Assignment__c/a0zSYN000000000004"
+      },
+      "Id": "a0zSYN000000000004",
+      "Name": "AS-SYN-0004",
+      "pse__Resource__c": "003SYN000000000001",
+      "pse__Project__c": "a1jSYN000000000003",
+      "pse__Project__r": {
+        "attributes": {
+          "type": "pse__Proj__c",
+          "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000003"
+        },
+        "Name": "Synthetic Internal Project"
+      },
+      "pse__Status__c": "Scheduled",
+      "pse__Role__c": "Developer",
+      "pse__Start_Date__c": "2026-12-01",
+      "pse__End_Date__c": "2027-02-26",
+      "pse__Percent_Allocated__c": 20,
+      "pse__Resource_Request__c": null
+    }
+  ]
+}

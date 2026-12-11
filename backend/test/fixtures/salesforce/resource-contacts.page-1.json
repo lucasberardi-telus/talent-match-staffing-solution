@@ -1,0 +1,41 @@
+{
+  "totalSize": 5,
+  "done": false,
+  "nextRecordsUrl": "/services/data/v68.0/query/0r8SYN000000000001-2",
+  "records": [
+    {
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v68.0/sobjects/Contact/003SYN000000000001"
+      },
+      "Id": "003SYN000000000001",
+      "Name": "Synthetic Employee Alpha",
+      "Email": "alpha.synthetic@example.test",
+      "Title": "Software Developer",
+      "ReportsToId": "003SYN000000000004",
+      "pse__Is_Resource__c": true,
+      "pse__Is_Resource_Active__c": true,
+      "pse__Resource_Role__c": "Developer",
+      "pse__Region__c": "a1RSYN000000000001",
+      "pse__Practice__c": "a1PSYN000000000001",
+      "pse__Group__c": "a1GSYN000000000001"
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v68.0/sobjects/Contact/003SYN000000000002"
+      },
+      "Id": "003SYN000000000002",
+      "Name": "Synthetic Employee Bravo",
+      "Email": null,
+      "Title": null,
+      "ReportsToId": null,
+      "pse__Is_Resource__c": true,
+      "pse__Is_Resource_Active__c": true,
+      "pse__Resource_Role__c": null,
+      "pse__Region__c": "a1RSYN000000000001",
+      "pse__Practice__c": null,
+      "pse__Group__c": null
+    }
+  ]
+}

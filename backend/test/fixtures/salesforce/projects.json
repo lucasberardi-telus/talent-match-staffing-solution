@@ -1,0 +1,54 @@
+{
+  "totalSize": 3,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "pse__Proj__c",
+        "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000001"
+      },
+      "Id": "a1jSYN000000000001",
+      "Name": "Synthetic Project One",
+      "pse__Stage__c": "Planned",
+      "pse__Is_Active__c": true,
+      "pse__Start_Date__c": "2027-01-04",
+      "pse__End_Date__c": "2027-12-17",
+      "pse__Opportunity__c": "006SYN000000000001",
+      "pse__Region__c": "a1RSYN000000000001",
+      "pse__Practice__c": "a1PSYN000000000001",
+      "pse__Group__c": "a1GSYN000000000001"
+    },
+    {
+      "attributes": {
+        "type": "pse__Proj__c",
+        "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000002"
+      },
+      "Id": "a1jSYN000000000002",
+      "Name": "Synthetic Project Two",
+      "pse__Stage__c": "In Progress",
+      "pse__Is_Active__c": true,
+      "pse__Start_Date__c": "2026-09-07",
+      "pse__End_Date__c": null,
+      "pse__Opportunity__c": null,
+      "pse__Region__c": "a1RSYN000000000001",
+      "pse__Practice__c": "a1PSYN000000000001",
+      "pse__Group__c": "a1GSYN000000000001"
+    },
+    {
+      "attributes": {
+        "type": "pse__Proj__c",
+        "url": "/services/data/v68.0/sobjects/pse__Proj__c/a1jSYN000000000003"
+      },
+      "Id": "a1jSYN000000000003",
+      "Name": "Synthetic Internal Project",
+      "pse__Stage__c": null,
+      "pse__Is_Active__c": false,
+      "pse__Start_Date__c": null,
+      "pse__End_Date__c": null,
+      "pse__Opportunity__c": null,
+      "pse__Region__c": null,
+      "pse__Practice__c": null,
+      "pse__Group__c": null
+    }
+  ]
+}
