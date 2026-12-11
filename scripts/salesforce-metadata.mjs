@@ -208,6 +208,7 @@ export function summariseError(status, body) {
 /**
  * Returns `get(path)`, which sends one GET under /services/data/ and resolves to
  * `{ ok: true, body }` or `{ ok: false, error }` with the error already reduced.
+ * It throws instead when Salesforce refuses the login or permission (401 or 403).
  */
 function createSalesforceGet({ instanceUrl, accessToken, fetchImpl }) {
   const origin = validateInstanceUrl(instanceUrl);
@@ -233,7 +234,17 @@ function createSalesforceGet({ instanceUrl, accessToken, fetchImpl }) {
     } catch {
       body = null;
     }
-    return response.ok ? { ok: true, body } : { ok: false, error: summariseError(response.status, body) };
+    if (response.ok) return { ok: true, body };
+
+    const error = summariseError(response.status, body);
+    // A refused login or permission affects every request. Reported per object it
+    // would read as "object not found" in a run that still exits 0, so stop here.
+    if (error.status === 401 || error.status === 403) {
+      throw new SafeError(
+        `Salesforce refused the login or permission (HTTP ${error.status}, ${error.errorCode ?? 'no errorCode'})`,
+      );
+    }
+    return { ok: false, error };
   };
 }
 

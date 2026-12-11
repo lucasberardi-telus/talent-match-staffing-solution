@@ -332,6 +332,62 @@ test('the real CLI refuses a non-HTTPS instance without sending or echoing the t
   assert.ok(!r.stderr.toLowerCase().includes(LEAK.toLowerCase()));
 });
 
+// A refused login or permission must stop the run. Reported per object, it would
+// read as "object not found" and the run would still exit 0.
+async function runMain(options) {
+  const out = [];
+  const err = [];
+  const code = await main({ argv: ['--null-rates'], ...options, stdout: (s) => out.push(s), stderr: (s) => err.push(s) });
+  return { code, stdout: out.join(''), stderr: err.join('') };
+}
+
+function refusingFetch({ refuse, status, errorCode }) {
+  return async (url) => {
+    const requestUrl = new URL(url);
+    const respond = (code, body) => ({ ok: code < 400, status: code, json: async () => body });
+    if (requestUrl.pathname === '/services/data/') return respond(200, [{ version: '62.0' }]);
+    const isCount = requestUrl.searchParams.has('q');
+    if ((refuse === 'describe' && !isCount) || (refuse === 'count' && isCount)) {
+      return respond(status, [{ errorCode, message: `${LEAK} ${TOKEN}` }]);
+    }
+    if (isCount) return respond(200, { totalSize: 40, done: true, records: [] });
+    return respond(200, { name: 'Contact', queryable: true, fields: CONTACT_FIELDS });
+  };
+}
+
+test('a refused login or permission fails the run with fixed text instead of reporting objects as not found', async () => {
+  for (const refusal of [
+    { refuse: 'describe', status: 401, errorCode: 'INVALID_SESSION_ID' },
+    { refuse: 'describe', status: 403, errorCode: 'INSUFFICIENT_ACCESS' },
+    { refuse: 'count', status: 401, errorCode: 'INVALID_SESSION_ID' },
+  ]) {
+    const result = await runMain({
+      env: { SF_INSTANCE_URL: TOKEN_LOGIN.instanceUrl, SF_ACCESS_TOKEN: TOKEN },
+      fetchImpl: refusingFetch(refusal),
+    });
+    assert.equal(result.code, 1, JSON.stringify(refusal));
+    assert.equal(result.stdout, '');
+    assert.match(result.stderr, new RegExp(`HTTP ${refusal.status}, ${refusal.errorCode}`));
+    assert.ok(!result.stderr.includes(LEAK));
+  }
+});
+
+test('a refused login through the Salesforce CLI fails the run the same way', async () => {
+  const run = (cmd, args) => {
+    if (args[0] === 'org') {
+      return { status: 0, stdout: JSON.stringify({ result: { instanceUrl: TOKEN_LOGIN.instanceUrl, connectedStatus: 'Connected' } }) };
+    }
+    if (args[4] === '/services/data/') return { status: 0, stdout: 'HTTP/1.1 200\n[{ "version": "62.0" }]' };
+    return { status: 1, stdout: `HTTP/1.1 401\n[{"errorCode":"INVALID_SESSION_ID","message":"${LEAK}"}]` };
+  };
+  const result = await runMain({ env: { SF_TARGET_ORG: `${LEAK}-alias` }, run });
+
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /HTTP 401, INVALID_SESSION_ID/);
+  assert.ok(!result.stderr.includes(LEAK));
+});
+
 // --- Salesforce CLI transport ------------------------------------------------------
 
 test('the CLI route sends every request as GET through sf api request rest and never handles a token', async () => {

@@ -59,8 +59,10 @@ expected objects. Where the sandbox differs from the PSA docs:
 
 - **Nullability.** On `pse__Assignment__c`, `Name`, `pse__Resource__c` and
   `pse__Project__c` are nillable, and so is `Name` on `pse__Proj__c` and
-  `pse__Skill__c`. None of them is empty in practice, but the contracts type
-  them as `| null` because the schema allows it.
+  `pse__Skill__c`. Their measured empty rate rounds to 0%, which means fewer
+  than 0.05% of the sandbox records the staff login could see; it does not
+  prove that none is empty. The contracts type them as `| null` because the
+  schema allows it.
 - **Picklists.** The RR status has 7 values (6 documented), the project stage 5
   (6 documented), the assignment status 3, the skill rating 3 (5 plus "None"
   documented), the rating approval status 4 and the role picklists about 116 to
@@ -82,7 +84,7 @@ adding them belongs to the sync work.
 | `pse__Skill_Certification_Rating__c` | `Skill_or_Certification_Name__c` | Text |
 | `pse__Skill_Certification_Rating__c` | `Reviewed_by_Manager__c` | Checkbox |
 | `pse__Skill_Certification_Rating__c` | `Date_Last_Reviewed__c` | Date and time |
-| `pse__Resource_Request__c` | `pse__Notes__c` | Long text |
+| `pse__Resource_Request__c` | `pse__Notes__c` | Text area, filterable |
 | `pse__Assignment__c` | `pse__Exclude_From_Time_Calculations__c` | Missing |
 | `pse__Assignment__c` | `pse__Time_Excluded__c` | Checkbox |
 
@@ -91,9 +93,14 @@ Seniority, time zone and CV information still have no candidate field.
 ### How often fields are empty
 
 Share of records where the field is `null`, over the whole sandbox, not only the
-Argentina pilot. Contacts are counted only where `pse__Is_Resource__c = true`.
-Record counts are rounded here. Fields not listed were empty in less than 1% of
-records; checkboxes are never `null` and were not measured.
+Argentina pilot, and only among records the staff login could see. Contacts are
+counted only where `pse__Is_Resource__c = true`. Rates are rounded to one decimal
+place, so 0% means fewer than 0.05%; record counts are rounded too.
+
+Every candidate field that exists and is not a checkbox was measured; none was
+skipped for being unfilterable. Measured fields not listed were empty in less
+than 1% of records. Checkboxes are never `null` and were not measured, and
+missing fields could not be.
 
 | Object (records) | Field | Empty |
 |---|---|---|
@@ -243,7 +250,9 @@ tool, because it holds no record content:
   missing. Below 10 records it reports neither the count nor any rate and sends
   no per-field query. Checkboxes get no rate, because they are never `null`.
 - Every failure prints fixed text with at most an HTTP status and a Salesforce
-  `errorCode`; never a response body, URL, CLI alias or credential.
+  `errorCode`; never a response body, URL, CLI alias or credential. A refused
+  login or permission (HTTP 401 or 403) stops the run with a non-zero exit, so
+  it cannot be mistaken for objects that do not exist.
 
 ```bash
 # Credentials stay in your shell, never in the repository or the command line.
