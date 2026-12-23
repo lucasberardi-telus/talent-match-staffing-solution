@@ -139,7 +139,7 @@ permissions and feedback remain open decisions.
 
 | Dependency | Status and effect | Owner |
 |---|---|---|
-| Salesforce connection and read-only integration access | Blocked: Connected App not approved (`invalid_app_access`). Record coverage and proposed fields cannot be verified yet. | Salesforce admin |
+| Salesforce connection and read-only integration access | Blocked: Connected App not approved (`invalid_app_access`). The proposed objects and fields were checked in the full sandbox through a staff login ([PSA reference](docs/references/salesforce-psa.md)); the integration user's access and production remain unverified. | Salesforce admin |
 | Sign-in, hosting and data storage | Security approval required, including storage, retention and deletion of the spreadsheet export. These affect the app, not only matching. | Security |
 | AI provider and information sent to it | Approval pending. AI matching cannot operate with employee data until approved. | Security |
 

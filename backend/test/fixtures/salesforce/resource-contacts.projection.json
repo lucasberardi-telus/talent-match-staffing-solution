@@ -1,0 +1,24 @@
+{
+  "totalSize": 2,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v68.0/sobjects/Contact/003SYN000000000001"
+      },
+      "Id": "003SYN000000000001",
+      "Name": "Synthetic Employee Alpha",
+      "pse__Is_Resource_Active__c": true
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "url": "/services/data/v68.0/sobjects/Contact/003SYN000000000002"
+      },
+      "Id": "003SYN000000000002",
+      "Name": "Synthetic Employee Bravo",
+      "pse__Is_Resource_Active__c": true
+    }
+  ]
+}

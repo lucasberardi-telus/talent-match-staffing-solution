@@ -1,0 +1,111 @@
+{
+  "totalSize": 5,
+  "done": true,
+  "records": [
+    {
+      "attributes": {
+        "type": "pse__Skill_Certification_Rating__c",
+        "url": "/services/data/v68.0/sobjects/pse__Skill_Certification_Rating__c/a2RSYN000000000001"
+      },
+      "Id": "a2RSYN000000000001",
+      "pse__Resource__c": "003SYN000000000001",
+      "pse__Skill_Certification__c": "a2SSYN000000000001",
+      "pse__Skill_Certification__r": {
+        "attributes": {
+          "type": "pse__Skill__c",
+          "url": "/services/data/v68.0/sobjects/pse__Skill__c/a2SSYN000000000001"
+        },
+        "Name": "Synthetic Skill TypeScript"
+      },
+      "pse__Rating__c": "3 - Synthetic High",
+      "pse__Numerical_Rating__c": 3,
+      "pse__Approval_Status__c": "Approved",
+      "pse__Years_Experience__c": 6.5,
+      "pse__Expiration_Date__c": null
+    },
+    {
+      "attributes": {
+        "type": "pse__Skill_Certification_Rating__c",
+        "url": "/services/data/v68.0/sobjects/pse__Skill_Certification_Rating__c/a2RSYN000000000002"
+      },
+      "Id": "a2RSYN000000000002",
+      "pse__Resource__c": "003SYN000000000001",
+      "pse__Skill_Certification__c": "a2SSYN000000000002",
+      "pse__Skill_Certification__r": {
+        "attributes": {
+          "type": "pse__Skill__c",
+          "url": "/services/data/v68.0/sobjects/pse__Skill__c/a2SSYN000000000002"
+        },
+        "Name": "Synthetic Skill Java"
+      },
+      "pse__Rating__c": "2 - Synthetic Mid",
+      "pse__Numerical_Rating__c": 2,
+      "pse__Approval_Status__c": null,
+      "pse__Years_Experience__c": null,
+      "pse__Expiration_Date__c": null
+    },
+    {
+      "attributes": {
+        "type": "pse__Skill_Certification_Rating__c",
+        "url": "/services/data/v68.0/sobjects/pse__Skill_Certification_Rating__c/a2RSYN000000000003"
+      },
+      "Id": "a2RSYN000000000003",
+      "pse__Resource__c": "003SYN000000000002",
+      "pse__Skill_Certification__c": "a2SSYN000000000001",
+      "pse__Skill_Certification__r": {
+        "attributes": {
+          "type": "pse__Skill__c",
+          "url": "/services/data/v68.0/sobjects/pse__Skill__c/a2SSYN000000000001"
+        },
+        "Name": "Synthetic Skill TypeScript"
+      },
+      "pse__Rating__c": "1 - Synthetic Low",
+      "pse__Numerical_Rating__c": 1,
+      "pse__Approval_Status__c": "Pending",
+      "pse__Years_Experience__c": null,
+      "pse__Expiration_Date__c": null
+    },
+    {
+      "attributes": {
+        "type": "pse__Skill_Certification_Rating__c",
+        "url": "/services/data/v68.0/sobjects/pse__Skill_Certification_Rating__c/a2RSYN000000000004"
+      },
+      "Id": "a2RSYN000000000004",
+      "pse__Resource__c": "003SYN000000000003",
+      "pse__Skill_Certification__c": "a2SSYN000000000003",
+      "pse__Skill_Certification__r": {
+        "attributes": {
+          "type": "pse__Skill__c",
+          "url": "/services/data/v68.0/sobjects/pse__Skill__c/a2SSYN000000000003"
+        },
+        "Name": "Synthetic Certification Cloud Basics"
+      },
+      "pse__Rating__c": "2 - Synthetic Mid",
+      "pse__Numerical_Rating__c": 2,
+      "pse__Approval_Status__c": "Approved",
+      "pse__Years_Experience__c": 2,
+      "pse__Expiration_Date__c": "2025-08-31"
+    },
+    {
+      "attributes": {
+        "type": "pse__Skill_Certification_Rating__c",
+        "url": "/services/data/v68.0/sobjects/pse__Skill_Certification_Rating__c/a2RSYN000000000005"
+      },
+      "Id": "a2RSYN000000000005",
+      "pse__Resource__c": "003SYN000000000002",
+      "pse__Skill_Certification__c": "a2SSYN000000000002",
+      "pse__Skill_Certification__r": {
+        "attributes": {
+          "type": "pse__Skill__c",
+          "url": "/services/data/v68.0/sobjects/pse__Skill__c/a2SSYN000000000002"
+        },
+        "Name": "Synthetic Skill Java"
+      },
+      "pse__Rating__c": null,
+      "pse__Numerical_Rating__c": null,
+      "pse__Approval_Status__c": null,
+      "pse__Years_Experience__c": null,
+      "pse__Expiration_Date__c": null
+    }
+  ]
+}
