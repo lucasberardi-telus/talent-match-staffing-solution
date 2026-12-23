@@ -1,5 +1,9 @@
-# Local Postgres for the backend. Synthetic credentials for local use only;
-# they match backend/.env.example. Start: docker compose up -d
+# Local stack. Synthetic credentials for local use only; they match
+# backend/.env.example.
+# - Postgres only (for `npm run start:dev`): docker compose up -d
+# - Everything, as a host runs it: docker compose --profile app up --build
+#   (Postgres, then migrations and the development seed, then API and frontend;
+#   http://localhost:3000/bench). Works with `podman compose` too.
 # Image pinned by digest: postgres 17.12 (alpine). Dependabot does not update
 # it; bump it by hand together with the CI service container in
 # .github/workflows/check-backend-integration-tests.yml.
@@ -19,6 +23,58 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+
+  # One-shot: applies migrations, then seeds invented employees (idempotent).
+  migrate:
+    build:
+      context: backend
+      dockerfile: Containerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tmss
+    depends_on:
+      postgres:
+        condition: service_healthy
+    profiles: [app]
+
+  backend:
+    build:
+      context: backend
+      dockerfile: Containerfile
+    environment:
+      PORT: "3001"
+      FRONTEND_URL: http://localhost:3000
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/tmss
+    ports:
+      - "3001:3001"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    # The slim image has no curl; Node's fetch does the check.
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles: [app]
+
+  frontend:
+    build:
+      context: frontend
+      dockerfile: Containerfile
+    environment:
+      API_URL: http://backend:3001
+    ports:
+      - "3000:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    profiles: [app]
 
 volumes:
   tmss-postgres:

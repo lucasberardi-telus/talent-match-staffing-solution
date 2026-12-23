@@ -3,8 +3,9 @@ name: release-deploy
 # It is not wired into cd-release.yml yet (see the commented-out template there)
 # and fails on purpose when run by hand, so a green run is never mistaken for
 # the real step. It uses no repository variables or secrets.
-# What makes it real: TMSS-16 provides a host, after Security approves the
-# hosting; then this job deploys the given tag.
+# What makes it real: Security approves a host for TMSS-16 (it also needs
+# Postgres); then this job deploys the frontend and backend images that
+# release-publish pushed to GHCR for the given tag, after running migrations.
 
 on:
   workflow_call:

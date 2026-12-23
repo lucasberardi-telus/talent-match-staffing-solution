@@ -1,0 +1,32 @@
+# Frontend image: Next.js standalone server on Node 26 (.nvmrc). Builds with
+# Docker or Podman. API_URL is read at request time, so one image serves every
+# environment. Base pinned by multi-arch digest (node 26-slim); bump it by hand
+# (docs/exec-plans/tech-debt-tracker.md).
+ARG NODE_IMAGE=docker.io/library/node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
+
+FROM ${NODE_IMAGE} AS deps
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci --ignore-scripts
+
+FROM deps AS build
+ENV NEXT_TELEMETRY_DISABLED=1
+COPY . .
+RUN npm run build
+
+FROM ${NODE_IMAGE} AS runtime
+LABEL org.opencontainers.image.source="https://github.com/telus/talent-match-staffing-solution" \
+      org.opencontainers.image.description="TMSS frontend"
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+# Security fixes for the base OS since the pinned digest, then drop the npm
+# bundled with Node: the app doesn't use it at runtime and it carries its own
+# vulnerable dependencies (release-publish scans with Trivy).
+RUN apt-get update && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx
+WORKDIR /app
+COPY --from=build --chown=node:node /app/.next/standalone ./
+COPY --from=build --chown=node:node /app/.next/static ./.next/static
+USER node
+EXPOSE 3000
+CMD ["node", "server.js"]

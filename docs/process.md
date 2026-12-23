@@ -16,11 +16,11 @@ TELUS Digital default (sensible-defaults v2.1.0), except a pre-push hook tier is
 
 ## Releases
 
-TELUS Digital default (sensible-defaults v2.1.0), except versioning is automatic and what a release publishes is not decided yet.
+TELUS Digital default (sensible-defaults v2.1.0), except versioning is automatic.
 
 - Practice the release process periodically, ideally every sprint; write down the manual steps, automate what you can, and include release notes with every release.
 - Versioning is automatic: no one sets a version number by hand.
-- What a release publishes (Docker images are one option) is not decided. The release workflow keeps a placeholder publish step until it is.
+- A release publishes two container images, `frontend` and `backend`, to GitHub Container Registry, tagged with the release tag (TMSS-16). Each image is scanned with Trivy first; a fixable high or critical vulnerability stops the release before anything is pushed. Deploying them waits for a Security-approved host, and so do the monitoring and rollback plans.
 - Make scope completion progress visible, for example by tagging work items by release version.
 - Set a quality bar and evaluate the product against it during implementation.
 - Share a release plan across all involved parties.

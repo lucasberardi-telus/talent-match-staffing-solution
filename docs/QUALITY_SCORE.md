@@ -9,7 +9,7 @@ The automated checks that guard these grades follow the team's [CI practice](pro
 | Frontend scaffold | B | Route skeleton, TELUS-themed shadcn/ui; placeholder pages only; no frontend tests; TELUS fonts pending licence |
 | Docs | B | New; check script pending first run |
 | Salesforce sync | F | Not started; fields unverified |
-| Bench view | F | Not started |
+| Bench view | D | Read-only table of `sf_employee` with seeded sample data; no filters, views or real data yet |
 | Matching | F | Not started; blocked by Security |
 | Auth and roles | F | Not started |
 | Tests | C | Health endpoint and the `sf_employee` migration only |
